@@ -80,6 +80,19 @@ SENSOR_TYPES: list[PorscheBinarySensorEntityDescription] = [
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     PorscheBinarySensorEntityDescription(
+        # "Theft mode" in the app: the car was reported stolen and the Porsche
+        # Vehicle Tracking System security center follows it. Its phone number
+        # comes with the measurement.
+        key="theft_mode",
+        translation_key="theft_mode",
+        measurement_node="THEFT_STATE",
+        measurement_leaf="isEnabled",
+        attr_fn=lambda v: {
+            "soc_phone_number": (v.data.get("THEFT_STATE") or {}).get("socPhoneNumber")
+        },
+        is_available=has_measurement("THEFT_STATE"),
+    ),
+    PorscheBinarySensorEntityDescription(
         key="parking_brake",
         translation_key="parking_brake",
         measurement_node="PARKING_BRAKE",

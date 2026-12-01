@@ -6,6 +6,12 @@
       },
       "tire_pressure_status": {
         "default": "mdi:car-tire-alert"
+      },
+      "theft_mode": {
+        "default": "mdi:shield-car",
+        "state": {
+          "on": "mdi:car-emergency"
+        }
       }
     },
     "button": {
@@ -101,6 +107,14 @@
       },
       "intermediate_service_time": {
         "default": "mdi:wrench-clock"
+      },
+      "vts_mode": {
+        "default": "mdi:shield-car",
+        "state": {
+          "garage": "mdi:garage",
+          "transport": "mdi:ferry",
+          "forced_disarm": "mdi:shield-off-outline"
+        }
       }
     },
     "device_tracker": {
