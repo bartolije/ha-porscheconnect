@@ -142,6 +142,14 @@
       },
       "instrument_cluster_alerts": {
         "name": "Warnungen im Kombiinstrument"
+      },
+      "theft_mode": {
+        "name": "Diebstahlmodus",
+        "state_attributes": {
+          "soc_phone_number": {
+            "name": "Telefonnummer des Sicherheitszentrums"
+          }
+        }
       }
     },
     "image": {
@@ -270,6 +278,20 @@
       },
       "charging_session_energy": {
         "name": "Geladene Energie beim letzten Ladevorgang"
+      },
+      "vts_mode": {
+        "name": "Diebstahlschutzmodus",
+        "state": {
+          "none": "Normal",
+          "garage": "Werkstatt",
+          "transport": "Transport",
+          "forced_disarm": "Unscharf"
+        },
+        "state_attributes": {
+          "ends_at": {
+            "name": "Endet am"
+          }
+        }
       }
     },
     "number": {

@@ -176,6 +176,7 @@ them from the device page if you want them.
 | Monthly report distance, driving time, trips ¹ | Totals of the current month | Cars that report it |
 | Monthly report fuel and electric consumption ¹ | Average consumption of the month | Cars that report it |
 | Porsche Connect contract end | Date the subscription ends | Cars that report it |
+| Anti-theft mode | Service, transport or disarmed mode of the Vehicle Tracking System, with its end time | Cars with the Vehicle Tracking System |
 | Last update from the car | When the car last sent its data | Cars that report it |
 
 **Binary sensors**
@@ -192,6 +193,7 @@ them from the device page if you want them.
 | Tire pressure status | A problem with the pressure of a tire | Cars with tire pressure monitoring |
 | Instrument cluster alerts ¹ | A warning on the dashboard (oil level, tire pressure) | Cars that report it |
 | Privacy mode | On when the driver enabled privacy in the car | Every car |
+| Theft mode | On when the car is reported stolen and followed by the security center, whose phone number is an attribute | Cars with the Vehicle Tracking System |
 | Remote access ² | Whether remote commands are allowed | Cars that report it |
 
 **Controls**

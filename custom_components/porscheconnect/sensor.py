@@ -6,6 +6,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -53,6 +54,7 @@ class PorscheSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[PorscheVehicle], float | int | str | datetime | None] | None = (
         None
     )
+    attr_fn: Callable[[PorscheVehicle], dict[str, Any] | None] | None = None
     is_available: Callable[[PorscheVehicle], bool] = lambda v: v.has_porsche_connect
 
 
@@ -105,6 +107,26 @@ def _charging_status(v: PorscheVehicle) -> str | None:
 
 
 BATTERY_ENERGY_STATUSES = ["normal", "warning", "critical"]
+
+# Anti-theft modes of the Porsche Vehicle Tracking System (VTS_MODES), as named
+# in the app: garage = "Service Mode", transport = moved with the ignition off
+# (ferry, trailer), forced_disarm = "Disarmed Mode", driving without the Driver Card.
+VTS_MODES = ["none", "garage", "transport", "forced_disarm"]
+
+
+def _active_vts_mode(v: PorscheVehicle) -> dict[str, Any] | None:
+    """Return the first enabled entry of VTS_MODES.list, if any."""
+    modes = (v.data.get("VTS_MODES") or {}).get("list") or []
+    return next((m for m in modes if m.get("isEnabled")), None)
+
+
+def _vts_mode(v: PorscheVehicle) -> str | None:
+    """Return the active anti-theft mode, "none", or None for an unknown type."""
+    mode = _active_vts_mode(v)
+    if mode is None:
+        return "none"
+    kind = str(mode.get("type", "")).lower()
+    return kind if kind in VTS_MODES else None
 
 
 def _battery_energy_status(v: PorscheVehicle) -> str | None:
@@ -313,6 +335,15 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
         is_available=has_measurement("CONNECT_CONTRACT"),
+    ),
+    PorscheSensorEntityDescription(
+        key="vts_mode",
+        translation_key="vts_mode",
+        value_fn=_vts_mode,
+        attr_fn=lambda v: {"ends_at": (_active_vts_mode(v) or {}).get("endsAt")},
+        device_class=SensorDeviceClass.ENUM,
+        options=VTS_MODES,
+        is_available=has_measurement("VTS_MODES"),
     ),
     # The fields below come from the app's data models (My Porsche 21.26.44):
     # vehicles that lack them get NOT_SUPPORTED, so no entity is created.
@@ -530,4 +561,8 @@ class PorscheSensor(PorscheBaseEntity, SensorEntity):
         )
 
         self._attr_native_value = state
+        if self.entity_description.attr_fn:
+            self._attr_extra_state_attributes = (
+                self.entity_description.attr_fn(self.vehicle) or {}
+            )
         super()._handle_coordinator_update()

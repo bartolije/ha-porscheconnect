@@ -3,7 +3,9 @@ name: Weekly
 # Early warning between releases: the regular CI pins Home Assistant, this run
 # takes the newest one, and it checks that Porsche still accepts the library.
 # The Porsche check also runs on the other days: a refused login breaks every
-# new setup, so a week is too long to find out.
+# new setup, so a week is too long to find out. It also compares the version the
+# library sends with the app on Google Play: Porsche cuts the oldest builds
+# first, so a newer app is the moment to send its version.
 on:
   schedule:
     - cron: "0 5 * * 1"
@@ -60,7 +62,9 @@ jobs:
         # still supported, and the login page only opens for a known client.
         run: |
           python - <<'EOF' | tee result.txt
+          import re
           import sys
+          from pathlib import Path
 
           import httpx
           from pyporscheconnectapi import const as c
@@ -77,6 +81,17 @@ jobs:
           })
           if r.status_code != 302 or "/u/login" not in r.headers.get("location", ""):
               problems.append(f"Login client `{c.CLIENT_ID}` is refused: HTTP {r.status_code}")
+          ours = c.USER_AGENT.split("/", 1)[1].split(" ", 1)[0]  # 21.26.46-row+195601
+          page = httpx.get("https://play.google.com/store/apps/details", timeout=30, follow_redirects=True,
+                           params={"id": "de.porsche.one", "hl": "en", "gl": "DE"}, headers={"User-Agent": "Mozilla/5.0"})
+          store = re.search(r'\[\[\["(\d+\.\d+\.\d+-row\+(\d+))"\]\]', page.text)
+          if store is None:  # the page layout changed: say so, but it is no reason to fail
+              print(f"Note: no app version found on Google Play (HTTP {page.status_code})")
+          elif int(store[2]) > int(ours.rsplit("+", 1)[1]):
+              Path("update.txt").write_text(f"My Porsche {store[1]} is on Google Play; the library still sends {ours}.")
+              print(Path("update.txt").read_text())
+          else:
+              print(f"OK: the library sends the current app version ({ours})")
           print("\n".join(problems) or f"OK: {c.USER_AGENT} supported, login client accepted")
           sys.exit(1 if problems else 0)
           EOF
@@ -92,4 +107,17 @@ jobs:
           if [ "$(gh issue list --state open --label porsche-api --json number --jq length)" = "0" ]; then
             gh issue create --title "Porsche no longer accepts the library" --label porsche-api \
               --body "$(printf 'The weekly check failed:\n\n```\n%s\n```\n\nLogins will start failing. Update the app version or the login client in `pyporscheconnectapi/const.py` to what the current My Porsche app uses.' "$(cat result.txt)")"
+          fi
+      - name: Open an issue when the app is newer
+        # Not a failure: Porsche still accepts the library. Sending the new version
+        # before the next cut-off keeps the logins working.
+        if: always() && hashFiles('update.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create porsche-app-update --color 0E8A16 --description "A newer My Porsche app is out" --force
+          if [ "$(gh issue list --state open --label porsche-app-update --json number --jq length)" = "0" ]; then
+            gh issue create --title "Newer My Porsche app: update the user agent" --label porsche-app-update \
+              --body "$(printf '%s\n\nSet `USER_AGENT` in `pyporscheconnectapi/const.py` to this version, release the library, then pin it here.' "$(cat update.txt)")"
           fi

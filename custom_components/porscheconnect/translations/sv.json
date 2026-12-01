@@ -142,6 +142,14 @@
       },
       "instrument_cluster_alerts": {
         "name": "Varningar i instrumentpanelen"
+      },
+      "theft_mode": {
+        "name": "Stöldläge",
+        "state_attributes": {
+          "soc_phone_number": {
+            "name": "Säkerhetscentralens telefonnummer"
+          }
+        }
       }
     },
     "image": {
@@ -270,6 +278,20 @@
       },
       "charging_session_energy": {
         "name": "Laddad energi vid senaste laddningen"
+      },
+      "vts_mode": {
+        "name": "Stöldskyddsläge",
+        "state": {
+          "none": "Normal",
+          "garage": "Verkstad",
+          "transport": "Transport",
+          "forced_disarm": "Avlarmat"
+        },
+        "state_attributes": {
+          "ends_at": {
+            "name": "Slutar"
+          }
+        }
       }
     },
     "number": {
