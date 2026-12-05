@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Puissance de charge"
       },
+      "max_charging_power": {
+        "name": "Puissance de charge maximale"
+      },
+      "charging_type": {
+        "name": "Type de charge",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Sans fil (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Mode de charge",
+        "state": {
+          "direct": "Charge directe",
+          "profile": "Profil de charge",
+          "single_timer": "Minuterie unique",
+          "cyclic_timer": "Minuterie récurrente",
+          "single_timer_profile": "Minuterie unique avec profil",
+          "cyclic_timer_profile": "Minuterie récurrente avec profil",
+          "single_departure": "Départ unique",
+          "cyclic_departure": "Départ récurrent",
+          "third_party_charging": "Charge via un tiers"
+        }
+      },
       "charging_target": {
         "name": "Cible de charge"
       },
@@ -225,6 +250,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Écart de pression des pneus (arrière droit)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Pression des pneus (avant gauche)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Pression des pneus (avant droit)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Pression des pneus (arrière gauche)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Pression des pneus (arrière droit)"
+      },
+      "software_update_status": {
+        "name": "État de la mise à jour logicielle"
       },
       "fuel_reserve": {
         "name": "Réserve de carburant"

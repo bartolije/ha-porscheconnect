@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Laddeffekt"
       },
+      "max_charging_power": {
+        "name": "Maximal laddeffekt"
+      },
+      "charging_type": {
+        "name": "Laddningstyp",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Trådlös (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Laddningsläge",
+        "state": {
+          "direct": "Direktladdning",
+          "profile": "Laddningsprofil",
+          "single_timer": "Engångstimer",
+          "cyclic_timer": "Återkommande timer",
+          "single_timer_profile": "Engångstimer med profil",
+          "cyclic_timer_profile": "Återkommande timer med profil",
+          "single_departure": "Engångsavresa",
+          "cyclic_departure": "Återkommande avresa",
+          "third_party_charging": "Laddning via tredje part"
+        }
+      },
       "charging_target": {
         "name": "Laddningsmål"
       },
@@ -225,6 +250,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Däcktrycksavvikelse (bak höger)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Däcktryck (fram vänster)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Däcktryck (fram höger)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Däcktryck (bak vänster)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Däcktryck (bak höger)"
+      },
+      "software_update_status": {
+        "name": "Status för programuppdatering"
       },
       "fuel_reserve": {
         "name": "Bränslereserv"

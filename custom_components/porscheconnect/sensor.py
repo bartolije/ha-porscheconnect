@@ -106,6 +106,45 @@ def _charging_status(v: PorscheVehicle) -> str | None:
     return status if status in CHARGING_STATUSES else None
 
 
+# CHARGING_SUMMARY.type and .mode, as listed in the app's data models (My Porsche
+# 21.26.48). awc = wireless charging. The app's TCP mode is left out: its meaning
+# is unknown, so it reads as unknown like any value not listed here.
+CHARGING_TYPES = ["ac", "dc", "awc"]
+CHARGING_MODES = [
+    "direct",
+    "profile",
+    "single_timer",
+    "cyclic_timer",
+    "single_timer_profile",
+    "cyclic_timer_profile",
+    "single_departure",
+    "cyclic_departure",
+    "third_party_charging",
+]
+
+
+def _enum_leaf(
+    node: str, leaf: str, options: list[str]
+) -> Callable[[PorscheVehicle], str | None]:
+    """Return a `value_fn` reading node.leaf; None for a value not in options."""
+
+    def _extract(v: PorscheVehicle) -> str | None:
+        value = str((v.data.get(node) or {}).get(leaf, "")).lower()
+        return value if value in options else None
+
+    return _extract
+
+
+def _tire_actual(measurement: str) -> Callable[[PorscheVehicle], float | None]:
+    """Return a `value_fn` reading the actual pressure of one tire, in bar."""
+
+    def _extract(v: PorscheVehicle) -> float | None:
+        pressure = (v.data.get(measurement) or {}).get("actualPressureBar")
+        return float(pressure) if isinstance(pressure, (int, float)) else None
+
+    return _extract
+
+
 BATTERY_ENERGY_STATUSES = ["normal", "warning", "critical"]
 
 # Anti-theft modes of the Porsche Vehicle Tracking System (VTS_MODES), as named
@@ -198,6 +237,32 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         measurement_leaf="chargingPowerkW",
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        is_available=lambda v: v.has_electric_drivetrain,
+    ),
+    PorscheSensorEntityDescription(
+        key="max_charging_power",
+        translation_key="max_charging_power",
+        state_class=SensorStateClass.MEASUREMENT,
+        measurement_node="CHARGING_RATE",
+        measurement_leaf="maxChargingPowerkW",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        is_available=lambda v: v.has_electric_drivetrain,
+    ),
+    PorscheSensorEntityDescription(
+        key="charging_type",
+        translation_key="charging_type",
+        value_fn=_enum_leaf("CHARGING_SUMMARY", "type", CHARGING_TYPES),
+        device_class=SensorDeviceClass.ENUM,
+        options=CHARGING_TYPES,
+        is_available=lambda v: v.has_electric_drivetrain,
+    ),
+    PorscheSensorEntityDescription(
+        key="charging_mode",
+        translation_key="charging_mode",
+        value_fn=_enum_leaf("CHARGING_SUMMARY", "mode", CHARGING_MODES),
+        device_class=SensorDeviceClass.ENUM,
+        options=CHARGING_MODES,
         is_available=lambda v: v.has_electric_drivetrain,
     ),
     PorscheSensorEntityDescription(
@@ -327,6 +392,33 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         is_available=lambda v: v.has_tire_pressure_monitoring,
+    ),
+    # Actual pressure per tire: only some cars fill it in (others send just the
+    # deviation), so the entity exists only when the car reports a value.
+    *[
+        PorscheSensorEntityDescription(
+            key=f"actual_tire_pressure_{position}",
+            translation_key=f"actual_tire_pressure_{position}",
+            value_fn=_tire_actual(f"TIRE_PRESSURE_{position.upper()}"),
+            device_class=SensorDeviceClass.PRESSURE,
+            native_unit_of_measurement=UnitOfPressure.BAR,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            is_available=_has_leaf(
+                f"TIRE_PRESSURE_{position.upper()}", "actualPressureBar"
+            ),
+        )
+        for position in ("front_left", "front_right", "rear_left", "rear_right")
+    ],
+    PorscheSensorEntityDescription(
+        # shortcut: raw updateState, not a translated enum; make it one once real
+        # values beyond NOT_AVAILABLE have been seen.
+        key="software_update_status",
+        translation_key="software_update_status",
+        measurement_node="OTA_UPDATE_DETAILS",
+        measurement_leaf="updateState",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        is_available=has_measurement("OTA_UPDATE_DETAILS"),
     ),
     PorscheSensorEntityDescription(
         key="connect_contract_end",

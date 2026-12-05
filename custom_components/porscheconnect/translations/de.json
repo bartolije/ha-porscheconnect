@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Ladeleistung"
       },
+      "max_charging_power": {
+        "name": "Maximale Ladeleistung"
+      },
+      "charging_type": {
+        "name": "Ladeart",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Kabellos (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Lademodus",
+        "state": {
+          "direct": "Direktladen",
+          "profile": "Ladeprofil",
+          "single_timer": "Einmaliger Timer",
+          "cyclic_timer": "Wiederkehrender Timer",
+          "single_timer_profile": "Einmaliger Timer mit Profil",
+          "cyclic_timer_profile": "Wiederkehrender Timer mit Profil",
+          "single_departure": "Einmalige Abfahrt",
+          "cyclic_departure": "Wiederkehrende Abfahrt",
+          "third_party_charging": "Laden über Drittanbieter"
+        }
+      },
       "charging_target": {
         "name": "Ladeziel"
       },
@@ -225,6 +250,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Reifendruckabweichung (hinten rechts)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Reifendruck (vorne links)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Reifendruck (vorne rechts)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Reifendruck (hinten links)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Reifendruck (hinten rechts)"
+      },
+      "software_update_status": {
+        "name": "Status des Softwareupdates"
       },
       "fuel_reserve": {
         "name": "Kraftstoffreserve"
