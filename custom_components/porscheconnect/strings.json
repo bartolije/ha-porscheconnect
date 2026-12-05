@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Charging power"
       },
+      "max_charging_power": {
+        "name": "Maximum charging power"
+      },
+      "charging_type": {
+        "name": "Charging type",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Wireless (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Charging mode",
+        "state": {
+          "direct": "Direct charging",
+          "profile": "Charging profile",
+          "single_timer": "One-time timer",
+          "cyclic_timer": "Recurring timer",
+          "single_timer_profile": "One-time timer with profile",
+          "cyclic_timer_profile": "Recurring timer with profile",
+          "single_departure": "One-time departure",
+          "cyclic_departure": "Recurring departure",
+          "third_party_charging": "Third-party charging"
+        }
+      },
       "charging_target": {
         "name": "Charging target"
       },
@@ -225,6 +250,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Tire pressure deviation (rear right)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Tire pressure (front left)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Tire pressure (front right)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Tire pressure (rear left)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Tire pressure (rear right)"
+      },
+      "software_update_status": {
+        "name": "Software update status"
       },
       "fuel_reserve": {
         "name": "Fuel reserve"

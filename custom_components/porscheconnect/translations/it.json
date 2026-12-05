@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Potenza di ricarica"
       },
+      "max_charging_power": {
+        "name": "Potenza di ricarica massima"
+      },
+      "charging_type": {
+        "name": "Tipo di ricarica",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Wireless (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Modalità di ricarica",
+        "state": {
+          "direct": "Ricarica diretta",
+          "profile": "Profilo di ricarica",
+          "single_timer": "Timer singolo",
+          "cyclic_timer": "Timer ricorrente",
+          "single_timer_profile": "Timer singolo con profilo",
+          "cyclic_timer_profile": "Timer ricorrente con profilo",
+          "single_departure": "Partenza singola",
+          "cyclic_departure": "Partenza ricorrente",
+          "third_party_charging": "Ricarica di terze parti"
+        }
+      },
       "charging_target": {
         "name": "Obiettivo di ricarica"
       },
@@ -225,6 +250,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Scostamento della pressione degli pneumatici (posteriore destro)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Pressione degli pneumatici (anteriore sinistro)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Pressione degli pneumatici (anteriore destro)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Pressione degli pneumatici (posteriore sinistro)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Pressione degli pneumatici (posteriore destro)"
+      },
+      "software_update_status": {
+        "name": "Stato dell'aggiornamento software"
       },
       "fuel_reserve": {
         "name": "Riserva di carburante"

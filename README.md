@@ -136,11 +136,11 @@ actually reports, so a petrol car has no charging entities.
 | For                | Entities                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------ |
 | Range and energy   | Range, fuel level, battery level, electric range, mileage                                        |
-| Charging           | Status, power, end time, charge target, direct charging                                          |
+| Charging           | Status, power, maximum power, type, mode, end time, charge target, direct charging               |
 | Doors and security | Lock, each door, window and lid, sunroof, convertible top, parking brake and lights              |
 | Comfort            | Climatisation with a target temperature                                                          |
 | Position           | The car on your map (not created while privacy mode is on in the car)                            |
-| Tires and service  | Tire pressure status and deviation per tire, next service, oil change, dashboard alerts          |
+| Tires and service  | Tire pressure status, pressure and deviation per tire, service, oil change, dashboard alerts     |
 | Trips              | Distance, driving time, trips and consumption of the month                                       |
 | Pictures           | Five views of your own car, in its colour                                                        |
 | Buttons            | Flash the indicators, honk and flash, ask the car for fresh data                                 |
@@ -163,6 +163,9 @@ them from the device page if you want them.
 | Remaining range electric | Range left on the battery | Electric and plug-in hybrid |
 | Charging status | Charging, completed, not plugged, error… | Electric and plug-in hybrid |
 | Charging power | Power the car charges with, in kW | Electric and plug-in hybrid |
+| Maximum charging power ³ | Highest power available for the current charge, in kW | Electric and plug-in hybrid |
+| Charging type ³ | AC, DC or wireless | Electric and plug-in hybrid |
+| Charging mode ³ | Direct charging, timer, departure or charging profile | Electric and plug-in hybrid |
 | Charging rate ² | Range gained per hour of charging | Electric and plug-in hybrid |
 | Charging ends | Time the charge is expected to end | Electric and plug-in hybrid |
 | Charging target | Battery level the charge stops at | Electric and plug-in hybrid |
@@ -173,11 +176,13 @@ them from the device page if you want them.
 | Distance and time to oil service ² | When the next oil change is due | Cars that report it |
 | Distance and time to intermediate service ² | When the intermediate service is due | Cars that report it |
 | Tire pressure deviation (per tire) ² | Difference to the recommended pressure, in bar | Cars with tire pressure monitoring |
+| Tire pressure (per tire) ³ | Pressure of each tire, in bar | Cars that report it |
 | Monthly report distance, driving time, trips ¹ | Totals of the current month | Cars that report it |
 | Monthly report fuel and electric consumption ¹ | Average consumption of the month | Cars that report it |
 | Porsche Connect contract end | Date the subscription ends | Cars that report it |
 | Anti-theft mode | Service, transport or disarmed mode of the Vehicle Tracking System, with its end time | Cars with the Vehicle Tracking System |
 | Last update from the car | When the car last sent its data | Cars that report it |
+| Software update status ³ | State of the over-the-air update, as the car reports it | Cars that report it |
 
 **Binary sensors**
 
@@ -222,6 +227,10 @@ car shows one of them, please compare it with the app and open an issue with the
 diagnostics attached (device page → ⋮ → Download diagnostics).
 
 ² Disabled by default. Enable it from the device page.
+
+³ Built from the data an owner shared and not yet tested in Home Assistant. If
+your car shows one of them, please compare it with the app and open an issue
+with the diagnostics attached.
 
 </details>
 
