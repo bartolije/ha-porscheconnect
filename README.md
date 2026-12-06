@@ -162,7 +162,7 @@ them from the device page if you want them.
 | State of charge | Battery level, in percent | Electric and plug-in hybrid |
 | Remaining range electric | Range left on the battery | Electric and plug-in hybrid |
 | Charging status | Charging, completed, not plugged, error… | Electric and plug-in hybrid |
-| Charging power | Power the car charges with, in kW | Electric and plug-in hybrid |
+| Charging power | Power the car charges with, in kW (0 once it reports it isn't charging) | Electric and plug-in hybrid |
 | Maximum charging power ³ | Highest power available for the current charge, in kW | Electric and plug-in hybrid |
 | Charging type ³ | AC, DC or wireless | Electric and plug-in hybrid |
 | Charging mode ³ | Direct charging, timer, departure or charging profile | Electric and plug-in hybrid |

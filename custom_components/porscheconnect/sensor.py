@@ -106,6 +106,29 @@ def _charging_status(v: PorscheVehicle) -> str | None:
     return status if status in CHARGING_STATUSES else None
 
 
+# Statuses for which a missing power stays unknown: no status, or the car is
+# (about to be) charging. Any other status means the car draws nothing.
+_POWER_UNKNOWN_STATUSES = {
+    "",
+    "unknown",
+    "charging",
+    "initialising",
+    "instant_charging",
+}
+
+
+def _charging_power(v: PorscheVehicle) -> float | None:
+    """Return CHARGING_RATE.chargingPowerkW, or 0 once the car says it isn't charging.
+
+    Some cars (Panamera G3 plug-in hybrid) drop the field when the charge ends.
+    """
+    power = (v.data.get("CHARGING_RATE") or {}).get("chargingPowerkW")
+    if isinstance(power, (int, float)):
+        return power
+    status = str((v.data.get("CHARGING_SUMMARY") or {}).get("status") or "").lower()
+    return None if status in _POWER_UNKNOWN_STATUSES else 0.0
+
+
 # CHARGING_SUMMARY.type and .mode, as listed in the app's data models (My Porsche
 # 21.26.48). awc = wireless charging. The app's TCP mode is left out: its meaning
 # is unknown, so it reads as unknown like any value not listed here.
@@ -233,8 +256,7 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         key="charging_power",
         translation_key="charging_power",
         state_class=SensorStateClass.MEASUREMENT,
-        measurement_node="CHARGING_RATE",
-        measurement_leaf="chargingPowerkW",
+        value_fn=_charging_power,
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
         is_available=lambda v: v.has_electric_drivetrain,

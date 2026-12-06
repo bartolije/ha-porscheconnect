@@ -170,3 +170,30 @@ async def test_charging_type_and_mode_ignore_unknown_values(
 
     assert _state(hass, "sensor", mock_vehicle.vin, "charging_mode") == STATE_UNKNOWN
     assert _state(hass, "sensor", mock_vehicle.vin, "charging_type") == STATE_UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ({"CHARGING_RATE": {"chargingPowerkW": 1.29}, "CHARGING_SUMMARY": {"status": "CHARGING"}}, "1.29"),
+        # The Panamera G3 PHEV drops chargingPowerkW once the charge ends.
+        ({"CHARGING_RATE": {"chargingPower": 0}, "CHARGING_SUMMARY": {"status": "CHARGING_COMPLETED"}}, "0.0"),
+        ({"CHARGING_SUMMARY": {"status": "NOT_PLUGGED"}}, "0.0"),
+        ({"CHARGING_SUMMARY": {"status": "CHARGING"}}, STATE_UNKNOWN),
+        ({"CHARGING_RATE": {"chargingPower": 0}}, STATE_UNKNOWN),
+    ],
+)
+async def test_charging_power_is_zero_only_when_the_car_is_not_charging(
+    hass: HomeAssistant,
+    mock_config_entry,
+    mock_vehicle,
+    mock_connection_cls,
+    mock_account_cls,
+    data: dict,
+    expected: str,
+) -> None:
+    """A missing power reads 0 kW for a non-charging status, unknown otherwise."""
+    mock_vehicle.data |= data
+    await _setup(hass, mock_config_entry)
+
+    assert _state(hass, "sensor", mock_vehicle.vin, "charging_power") == expected
