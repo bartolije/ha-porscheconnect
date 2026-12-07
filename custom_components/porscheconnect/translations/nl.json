@@ -236,7 +236,12 @@
           "instant_charging": "Direct laden",
           "not_charging": "Niet aan het laden",
           "not_plugged": "Niet aangesloten",
-          "off": "Laden uit"
+          "off": "Laden uit",
+          "charging_paused": "Laden gepauzeerd",
+          "charging_soc_reached": "Laadniveau bereikt",
+          "charging_soc_not_reachable": "Laadniveau niet haalbaar",
+          "ready_to_charge": "Klaar om te laden",
+          "standby": "Stand-by"
         }
       },
       "tire_pressure_front_left": {

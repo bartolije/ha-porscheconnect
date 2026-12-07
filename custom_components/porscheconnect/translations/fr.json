@@ -236,7 +236,12 @@
           "instant_charging": "Charge instantanée",
           "not_charging": "Pas en charge",
           "not_plugged": "Non branché",
-          "off": "Charge désactivée"
+          "off": "Charge désactivée",
+          "charging_paused": "Charge en pause",
+          "charging_soc_reached": "Niveau de charge atteint",
+          "charging_soc_not_reachable": "Niveau de charge inatteignable",
+          "ready_to_charge": "Prêt à charger",
+          "standby": "En veille"
         }
       },
       "tire_pressure_front_left": {

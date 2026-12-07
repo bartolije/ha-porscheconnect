@@ -236,7 +236,12 @@
           "instant_charging": "Sofortladen",
           "not_charging": "Lädt nicht",
           "not_plugged": "Nicht angeschlossen",
-          "off": "Laden aus"
+          "off": "Laden aus",
+          "charging_paused": "Ladevorgang pausiert",
+          "charging_soc_reached": "Ladestand erreicht",
+          "charging_soc_not_reachable": "Ladestand nicht erreichbar",
+          "ready_to_charge": "Ladebereit",
+          "standby": "Standby"
         }
       },
       "tire_pressure_front_left": {

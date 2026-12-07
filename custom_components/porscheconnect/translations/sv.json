@@ -236,7 +236,12 @@
           "instant_charging": "Direktladdning",
           "not_charging": "Laddar inte",
           "not_plugged": "Inte ansluten",
-          "off": "Laddning av"
+          "off": "Laddning av",
+          "charging_paused": "Laddning pausad",
+          "charging_soc_reached": "Laddnivå uppnådd",
+          "charging_soc_not_reachable": "Laddnivå kan inte nås",
+          "ready_to_charge": "Redo att ladda",
+          "standby": "Viloläge"
         }
       },
       "tire_pressure_front_left": {

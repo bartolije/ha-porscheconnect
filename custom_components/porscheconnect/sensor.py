@@ -87,16 +87,26 @@ def _contract_end(v: PorscheVehicle) -> datetime | None:
     return dt_util.parse_datetime(until) if isinstance(until, str) else None
 
 
-CHARGING_STATUSES = [
-    "charging",
+# Statuses for which the car draws no power (the last five from the app's data
+# models, My Porsche 21.26.48; charging_paused seen on a Panamera G3 PHEV).
+_NOT_CHARGING_STATUSES = [
     "charging_completed",
     "charging_error",
     "charging_stopped",
-    "initialising",
-    "instant_charging",
     "not_charging",
     "not_plugged",
     "off",
+    "charging_paused",
+    "charging_soc_reached",
+    "charging_soc_not_reachable",
+    "ready_to_charge",
+    "standby",
+]
+CHARGING_STATUSES = [
+    "charging",
+    "initialising",
+    "instant_charging",
+    *_NOT_CHARGING_STATUSES,
 ]
 
 
@@ -106,19 +116,8 @@ def _charging_status(v: PorscheVehicle) -> str | None:
     return status if status in CHARGING_STATUSES else None
 
 
-# Statuses for which a missing power stays unknown: no status, or the car is
-# (about to be) charging. Any other status means the car draws nothing.
-_POWER_UNKNOWN_STATUSES = {
-    "",
-    "unknown",
-    "charging",
-    "initialising",
-    "instant_charging",
-}
-
-
 def _charging_power(v: PorscheVehicle) -> float | None:
-    """Return CHARGING_RATE.chargingPowerkW, or 0 once the car says it isn't charging.
+    """Return CHARGING_RATE.chargingPowerkW, or 0 for a known non-charging status.
 
     Some cars (Panamera G3 plug-in hybrid) drop the field when the charge ends.
     """
@@ -126,7 +125,7 @@ def _charging_power(v: PorscheVehicle) -> float | None:
     if isinstance(power, (int, float)):
         return power
     status = str((v.data.get("CHARGING_SUMMARY") or {}).get("status") or "").lower()
-    return None if status in _POWER_UNKNOWN_STATUSES else 0.0
+    return 0.0 if status in _NOT_CHARGING_STATUSES else None
 
 
 # CHARGING_SUMMARY.type and .mode, as listed in the app's data models (My Porsche

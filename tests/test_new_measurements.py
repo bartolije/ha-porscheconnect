@@ -179,6 +179,8 @@ async def test_charging_type_and_mode_ignore_unknown_values(
         # The Panamera G3 PHEV drops chargingPowerkW once the charge ends.
         ({"CHARGING_RATE": {"chargingPower": 0}, "CHARGING_SUMMARY": {"status": "CHARGING_COMPLETED"}}, "0.0"),
         ({"CHARGING_SUMMARY": {"status": "NOT_PLUGGED"}}, "0.0"),
+        ({"CHARGING_SUMMARY": {"status": "CHARGING_PAUSED"}}, "0.0"),
+        ({"CHARGING_SUMMARY": {"status": "SOMETHING_NEW"}}, STATE_UNKNOWN),
         ({"CHARGING_SUMMARY": {"status": "CHARGING"}}, STATE_UNKNOWN),
         ({"CHARGING_RATE": {"chargingPower": 0}}, STATE_UNKNOWN),
     ],
