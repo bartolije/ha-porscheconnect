@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Laadvermogen"
       },
+      "max_charging_power": {
+        "name": "Maximaal laadvermogen"
+      },
+      "charging_type": {
+        "name": "Laadtype",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Draadloos (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Laadmodus",
+        "state": {
+          "direct": "Direct laden",
+          "profile": "Laadprofiel",
+          "single_timer": "Eenmalige timer",
+          "cyclic_timer": "Terugkerende timer",
+          "single_timer_profile": "Eenmalige timer met profiel",
+          "cyclic_timer_profile": "Terugkerende timer met profiel",
+          "single_departure": "Eenmalig vertrek",
+          "cyclic_departure": "Terugkerend vertrek",
+          "third_party_charging": "Laden via derden"
+        }
+      },
       "charging_target": {
         "name": "Laaddoel"
       },
@@ -211,7 +236,12 @@
           "instant_charging": "Direct laden",
           "not_charging": "Niet aan het laden",
           "not_plugged": "Niet aangesloten",
-          "off": "Laden uit"
+          "off": "Laden uit",
+          "charging_paused": "Laden gepauzeerd",
+          "charging_soc_reached": "Laadniveau bereikt",
+          "charging_soc_not_reachable": "Laadniveau niet haalbaar",
+          "ready_to_charge": "Klaar om te laden",
+          "standby": "Stand-by"
         }
       },
       "tire_pressure_front_left": {
@@ -225,6 +255,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Bandenspanningsafwijking (rechtsachter)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Bandenspanning (linksvoor)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Bandenspanning (rechtsvoor)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Bandenspanning (linksachter)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Bandenspanning (rechtsachter)"
+      },
+      "software_update_status": {
+        "name": "Status van de software-update"
       },
       "fuel_reserve": {
         "name": "Brandstofreserve"

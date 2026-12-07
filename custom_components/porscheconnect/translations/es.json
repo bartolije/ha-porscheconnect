@@ -173,6 +173,31 @@
       "charging_power": {
         "name": "Potencia de carga"
       },
+      "max_charging_power": {
+        "name": "Potencia de carga máxima"
+      },
+      "charging_type": {
+        "name": "Tipo de carga",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Inalámbrica (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Modo de carga",
+        "state": {
+          "direct": "Carga directa",
+          "profile": "Perfil de carga",
+          "single_timer": "Temporizador único",
+          "cyclic_timer": "Temporizador periódico",
+          "single_timer_profile": "Temporizador único con perfil",
+          "cyclic_timer_profile": "Temporizador periódico con perfil",
+          "single_departure": "Salida única",
+          "cyclic_departure": "Salida periódica",
+          "third_party_charging": "Carga de terceros"
+        }
+      },
       "charging_target": {
         "name": "Objetivo de carga"
       },
@@ -211,7 +236,12 @@
           "instant_charging": "Carga instantánea",
           "not_charging": "Sin cargar",
           "not_plugged": "Sin conectar",
-          "off": "Carga apagada"
+          "off": "Carga apagada",
+          "charging_paused": "Carga en pausa",
+          "charging_soc_reached": "Nivel de carga alcanzado",
+          "charging_soc_not_reachable": "Nivel de carga inalcanzable",
+          "ready_to_charge": "Listo para cargar",
+          "standby": "En espera"
         }
       },
       "tire_pressure_front_left": {
@@ -225,6 +255,21 @@
       },
       "tire_pressure_rear_right": {
         "name": "Desviación de la presión del neumático (trasero derecho)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Presión del neumático (delantero izquierdo)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Presión del neumático (delantero derecho)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Presión del neumático (trasero izquierdo)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Presión del neumático (trasero derecho)"
+      },
+      "software_update_status": {
+        "name": "Estado de la actualización de software"
       },
       "fuel_reserve": {
         "name": "Reserva de combustible"
