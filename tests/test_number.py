@@ -25,7 +25,7 @@ def _vehicle(**overrides) -> SimpleNamespace:
     attrs = {
         "vin": "VIN1",
         "model_name": "Taycan",
-        "data": {"name": "Taycan", "modelName": "Taycan", "vin": "VIN1"},
+        "data": {"name": "Taycan", "modelName": "Taycan", "vin": "VIN1", "CHARGING_PROFILES": {"list": []}},
         "remote_services": remote_services,
         "has_electric_drivetrain": True,
         "has_remote_services": True,
@@ -51,6 +51,8 @@ def test_available_gating_requires_electric_and_remote_services():
 
     assert desc.is_available(_vehicle(has_electric_drivetrain=False)) is False
     assert desc.is_available(_vehicle(has_remote_services=False)) is False
+    # Neither CHARGING_SETTINGS nor CHARGING_PROFILES: no target to set.
+    assert desc.is_available(_vehicle(data={"vin": "VIN1"})) is False
     assert (
         desc.is_available(
             _vehicle(has_electric_drivetrain=False, has_remote_services=False),

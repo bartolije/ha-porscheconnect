@@ -28,6 +28,7 @@ async def car(
     mock_account_cls,
 ):
     """Set up the entry with a car that accepts every command."""
+    mock_vehicle.data["CHARGING_PROFILES"] = {"list": []}
     for command in (
         "lock_vehicle",
         "unlock_vehicle",

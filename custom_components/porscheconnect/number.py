@@ -24,6 +24,7 @@ from .const import DOMAIN
 from .coordinator import (
     PorscheConnectConfigEntry,
     PorscheConnectDataUpdateCoordinator,
+    has_charging_target,
 )
 from .entity import PorscheBaseEntity
 
@@ -47,7 +48,7 @@ NUMBER_TYPES: list[PorscheNumberEntityDescription] = [
         key="target_soc",
         translation_key="target_soc",
         device_class=NumberDeviceClass.BATTERY,
-        is_available=lambda v: v.has_electric_drivetrain and v.has_remote_services,
+        is_available=lambda v: has_charging_target(v) and v.has_remote_services,
         native_max_value=100.0,
         native_min_value=25.0,
         native_unit_of_measurement=PERCENTAGE,

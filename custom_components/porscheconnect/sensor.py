@@ -33,6 +33,7 @@ from pyporscheconnectapi.vehicle import PorscheVehicle
 from .coordinator import (
     PorscheConnectConfigEntry,
     PorscheConnectDataUpdateCoordinator,
+    has_charging_target,
     has_measurement,
 )
 from .entity import PorscheBaseEntity
@@ -219,7 +220,7 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         device_class=SensorDeviceClass.BATTERY,
         native_unit_of_measurement=PERCENTAGE,
         suggested_display_precision=0,
-        is_available=lambda v: v.has_electric_drivetrain,
+        is_available=has_charging_target,
     ),
     PorscheSensorEntityDescription(
         key="charging_status",

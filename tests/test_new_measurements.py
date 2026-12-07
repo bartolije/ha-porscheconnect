@@ -199,3 +199,31 @@ async def test_charging_power_is_zero_only_when_the_car_is_not_charging(
     await _setup(hass, mock_config_entry)
 
     assert _state(hass, "sensor", mock_vehicle.vin, "charging_power") == expected
+
+
+@pytest.mark.parametrize(
+    ("data", "created"),
+    [
+        # Panamera G3 PHEV: CHARGING_SETTINGS and CHARGING_PROFILES NOT_SUPPORTED.
+        ({}, False),
+        ({"CHARGING_SETTINGS": {"targetSoc": 80}}, True),
+        ({"CHARGING_PROFILES": {"list": []}}, True),
+    ],
+)
+async def test_charging_target_only_when_the_car_has_one(
+    hass: HomeAssistant,
+    mock_config_entry,
+    mock_vehicle,
+    mock_connection_cls,
+    mock_account_cls,
+    data: dict,
+    created: bool,
+) -> None:
+    """The target sensor and control exist only with charging settings or profiles."""
+    mock_vehicle.data |= data
+    await _setup(hass, mock_config_entry)
+    registry = er.async_get(hass)
+
+    for platform, key in [("sensor", "charging_target"), ("number", "target_soc")]:
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{mock_vehicle.vin}-{key}")
+        assert (entity_id is not None) is created, key

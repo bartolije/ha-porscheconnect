@@ -83,6 +83,17 @@ def has_measurement(key: str) -> Callable[[PorscheVehicle], bool]:
     return lambda vehicle: key in vehicle.data
 
 
+def has_charging_target(vehicle: PorscheVehicle) -> bool:
+    """Return True if the car has a target state of charge to read and set.
+
+    The target is set through CHARGING_SETTINGS or CHARGING_PROFILES; a car that
+    supports neither (Panamera G3 plug-in hybrid) has no target at all.
+    """
+    return vehicle.has_electric_drivetrain and (
+        "CHARGING_SETTINGS" in vehicle.data or "CHARGING_PROFILES" in vehicle.data
+    )
+
+
 @callback
 def async_save_token(
     hass: HomeAssistant,
