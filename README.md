@@ -17,7 +17,7 @@ cabin before you leave, get a message when a door was left open, and let your
 home react when the car comes back.
 
 Sign in with your My Porsche account and your car appears. Nothing to wire,
-nothing to configure by hand. Available in seven languages.
+nothing to configure by hand. Available in eight languages.
 
 [![Open this repository in HACS][hacs-repo-badge]][hacs-repo]
 
