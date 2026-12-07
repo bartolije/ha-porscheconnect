@@ -168,7 +168,7 @@ them from the device page if you want them.
 | Charging mode ³ | Direct charging, timer, departure or charging profile | Electric and plug-in hybrid |
 | Charging rate ² | Range gained per hour of charging | Electric and plug-in hybrid |
 | Charging ends | Time the charge is expected to end | Electric and plug-in hybrid |
-| Charging target | Battery level the charge stops at | Electric and plug-in hybrid |
+| Charging target | Battery level the charge stops at | Cars with a charging target setting |
 | Energy charged in the last session ¹ | Energy of the last charge, in kWh | Cars that report it |
 | Battery energy status ¹ | Normal, warning or critical | Cars that report it |
 | Battery temperature ¹ | Temperature of the battery | Cars that report it |
@@ -209,7 +209,7 @@ them from the device page if you want them.
 | The car itself (`climate`) | Starts and stops the climatisation, with a target temperature | Electric and plug-in hybrid with remote services |
 | Remote climatisation ² (`switch`) | Same command as the climate entity, without a temperature | Electric and plug-in hybrid with remote services |
 | Direct charging (`switch`) | Charges now, ignoring the timers | Cars with direct charging |
-| Target state of charge (`number`) | Sets the level the charge stops at, 25 to 100 % | Electric and plug-in hybrid with remote services |
+| Target state of charge (`number`) | Sets the level the charge stops at, 25 to 100 % | Cars with a charging target setting and remote services |
 | Flash indicators (`button`) | Flashes the indicators | Cars with remote services |
 | Honk and flash indicators (`button`) | Sounds the horn and flashes | Cars with remote services |
 | Get current vehicle information (`button`) | Asks the car for fresh data | Cars with remote services |
