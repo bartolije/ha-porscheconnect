@@ -337,6 +337,12 @@
             "name": "Eindigt op"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "oil_level": {
+        "name": "Oliepeil"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Stoelverwarming linksvoor",
-          "description": "Of de stoelverwarming linksvoor geactiveerd moet worden (standaard uit)"
+          "description": "Of de stoelverwarming linksvoor geactiveerd moet worden (standaard: zoals nu in de auto gekozen)"
         },
         "front_right": {
           "name": "Stoelverwarming rechtsvoor",
-          "description": "Of de stoelverwarming rechtsvoor geactiveerd moet worden (standaard uit)"
+          "description": "Of de stoelverwarming rechtsvoor geactiveerd moet worden (standaard: zoals nu in de auto gekozen)"
         },
         "rear_left": {
           "name": "Stoelverwarming linksachter",
-          "description": "Of de stoelverwarming linksachter geactiveerd moet worden (standaard uit)"
+          "description": "Of de stoelverwarming linksachter geactiveerd moet worden (standaard: zoals nu in de auto gekozen)"
         },
         "rear_right": {
           "name": "Stoelverwarming rechtsachter",
-          "description": "Of de stoelverwarming rechtsachter geactiveerd moet worden (standaard uit)"
+          "description": "Of de stoelverwarming rechtsachter geactiveerd moet worden (standaard: zoals nu in de auto gekozen)"
         }
       }
     },

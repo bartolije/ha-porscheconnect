@@ -51,7 +51,8 @@ class PorscheSensorEntityDescription(SensorEntityDescription):
     measurement_leaf: str | None = None
     # Custom extractor for values that don't live at a fixed 2-level path
     # (e.g. per-tire pressure deltas under TIRE_PRESSURE.<tire>.<field>).
-    # When present, takes priority over measurement_node / _leaf.
+    # When present, takes priority over measurement_node / _leaf; the node then
+    # only gives the last_modified attribute.
     value_fn: Callable[[PorscheVehicle], float | int | str | datetime | None] | None = (
         None
     )
@@ -117,6 +118,14 @@ def _charging_status(v: PorscheVehicle) -> str | None:
     return status if status in CHARGING_STATUSES else None
 
 
+def _charging_reason(v: PorscheVehicle) -> dict[str, Any] | None:
+    """Return why charging pauses or fails, e.g. {"pause_reason": "vehicle"}."""
+    reason = (v.data.get("CHARGING_SUMMARY") or {}).get("reason")
+    if not isinstance(reason, dict):
+        return None
+    return {f"{kind}_reason": str(value).lower() for kind, value in reason.items()}
+
+
 def _charging_power(v: PorscheVehicle) -> float | None:
     """Return CHARGING_RATE.chargingPowerkW, or 0 for a known non-charging status.
 
@@ -127,6 +136,19 @@ def _charging_power(v: PorscheVehicle) -> float | None:
         return power
     status = str((v.data.get("CHARGING_SUMMARY") or {}).get("status") or "").lower()
     return 0.0 if status in _NOT_CHARGING_STATUSES else None
+
+
+def _charging_rate(v: PorscheVehicle) -> float | None:
+    """Return CHARGING_RATE.chargingRate (km per minute) in km/h.
+
+    The library fills in 0 km/h when the car leaves the field out, but a Panamera
+    G3 plug-in hybrid never sends it, even while charging: unknown, not 0.
+    """
+    rate = (v.data.get("CHARGING_RATE") or {}).get("chargingRate")
+    if isinstance(rate, (int, float)):
+        return rate * 60
+    # charging_soc_not_reachable can come with power still flowing.
+    return 0.0 if _charging_power(v) == 0 else None
 
 
 # CHARGING_SUMMARY.type and .mode, as listed in the app's data models (My Porsche
@@ -203,6 +225,25 @@ def _battery_temperature(v: PorscheVehicle) -> float | None:
     return round(kelvin - 273.15, 1) if isinstance(kelvin, (int, float)) else None
 
 
+# Outdoor temperatures outside -90 °C to +70 °C, in kelvin, are not real.
+_OUTDOOR_MIN_K = 183.15
+_OUTDOOR_MAX_K = 343.15
+
+
+def _outdoor_temperature(v: PorscheVehicle) -> float | None:
+    """Return HVAC_SUMMARY.outdoorTemperature in °C, None when implausible.
+
+    A Panamera G3 reported 0.05 K (-273.1 °C) for a whole night.
+    """
+    kelvin = (v.data.get("HVAC_SUMMARY") or {}).get("outdoorTemperature")
+    if (
+        not isinstance(kelvin, (int, float))
+        or not _OUTDOOR_MIN_K <= kelvin <= _OUTDOOR_MAX_K
+    ):
+        return None
+    return round(kelvin - 273.15, 1)
+
+
 def _has_leaf(node: str, leaf: str) -> Callable[[PorscheVehicle], bool]:
     """Gate on a field that only some vehicles fill in (e.g. fuel vs kWh)."""
     return lambda v: (v.data.get(node) or {}).get(leaf) is not None
@@ -226,6 +267,8 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         key="charging_status",
         translation_key="charging_status",
         value_fn=_charging_status,
+        attr_fn=_charging_reason,
+        measurement_node="CHARGING_SUMMARY",
         device_class=SensorDeviceClass.ENUM,
         options=CHARGING_STATUSES,
         is_available=lambda v: v.has_electric_drivetrain,
@@ -237,8 +280,8 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         key="charging_rate",
         translation_key="charging_rate",
         state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_charging_rate,
         measurement_node="CHARGING_RATE",
-        measurement_leaf="chargingRate-kph",
         device_class=SensorDeviceClass.SPEED,
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
         is_available=lambda v: v.has_electric_drivetrain,
@@ -257,6 +300,7 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         translation_key="charging_power",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_charging_power,
+        measurement_node="CHARGING_RATE",
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
         is_available=lambda v: v.has_electric_drivetrain,
@@ -529,6 +573,27 @@ SENSOR_TYPES: list[PorscheSensorEntityDescription] = [
         is_available=has_measurement("BATTERY_CONDITION"),
     ),
     PorscheSensorEntityDescription(
+        key="outdoor_temperature",
+        translation_key="outdoor_temperature",
+        value_fn=_outdoor_temperature,
+        measurement_node="HVAC_SUMMARY",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        is_available=_has_leaf("HVAC_SUMMARY", "outdoorTemperature"),
+    ),
+    PorscheSensorEntityDescription(
+        key="oil_level",
+        translation_key="oil_level",
+        measurement_node="OIL_LEVEL_CURRENT",
+        measurement_leaf="percent",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        is_available=has_measurement("OIL_LEVEL_CURRENT"),
+    ),
+    PorscheSensorEntityDescription(
         key="charging_session_energy",
         translation_key="charging_session_energy",
         measurement_node="CHARGING_SESSION",
@@ -675,8 +740,14 @@ class PorscheSensor(PorscheBaseEntity, SensorEntity):
         )
 
         self._attr_native_value = state
+        attributes: dict[str, Any] = {}
+        if node := self.entity_description.measurement_node:
+            # When the car measured this value: the API can keep serving an old
+            # one while the car has no mobile reception.
+            last_modified = (self.vehicle.data.get(node) or {}).get("lastModified")
+            if last_modified:
+                attributes["last_modified"] = last_modified
         if self.entity_description.attr_fn:
-            self._attr_extra_state_attributes = (
-                self.entity_description.attr_fn(self.vehicle) or {}
-            )
+            attributes.update(self.entity_description.attr_fn(self.vehicle) or {})
+        self._attr_extra_state_attributes = attributes
         super()._handle_coordinator_update()

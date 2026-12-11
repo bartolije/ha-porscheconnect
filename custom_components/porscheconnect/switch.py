@@ -19,6 +19,7 @@ from .coordinator import (
     PorscheConnectDataUpdateCoordinator,
 )
 from .entity import PorscheBaseEntity
+from .services import resolve_climate_zone_kwargs
 
 # One command at a time: the car handles them in sequence.
 PARALLEL_UPDATES = 1
@@ -42,7 +43,9 @@ SWITCH_TYPES: list[PorscheSwitchEntityDescription] = [
         entity_registry_enabled_default=False,
         is_available=lambda v: v.has_remote_climatisation and v.has_remote_services,
         value_fn=lambda v: v.remote_climatise_on,
-        remote_service_on=lambda v: v.remote_services.climatise_on(),
+        remote_service_on=lambda v: v.remote_services.climatise_on(
+            **resolve_climate_zone_kwargs(v, {})
+        ),
         remote_service_off=lambda v: v.remote_services.climatise_off(),
     ),
     PorscheSwitchEntityDescription(

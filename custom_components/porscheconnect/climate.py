@@ -22,6 +22,7 @@ from .coordinator import (
     PorscheConnectDataUpdateCoordinator,
 )
 from .entity import PorscheBaseEntity
+from .services import ZONE_ATTR_TO_API_KEY, resolve_climate_zone_kwargs
 
 # One command at a time: the car handles them in sequence.
 PARALLEL_UPDATES = 1
@@ -103,8 +104,20 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the remaining climatisation time, in minutes, while it runs."""
-        return {"remaining_time": self.vehicle.climatisation_remaining_time}
+        """Return the remaining time (minutes), the error and the selected zones."""
+        hvac = self.vehicle.data.get("HVAC_SUMMARY") or {}
+        error = hvac.get("errorReason")
+        zones = self.vehicle.seat_heating or {}
+        return {
+            "remaining_time": self.vehicle.climatisation_remaining_time,
+            # e.g. low_hv_battery when the high-voltage battery is too low.
+            "error_reason": str(error).lower() if error else None,
+            **{
+                attr: zones[key]
+                for attr, key in ZONE_ATTR_TO_API_KEY.items()
+                if key in zones
+            },
+        }
 
     @property
     def hvac_mode(self) -> HVACMode:
@@ -142,6 +155,7 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
                 target_kelvin = target + _KELVIN_OFFSET
                 await self.vehicle.remote_services.climatise_on(
                     target_temperature=target_kelvin,
+                    **resolve_climate_zone_kwargs(self.vehicle, {}),
                 )
             else:
                 await self.vehicle.remote_services.climatise_off()

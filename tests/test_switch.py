@@ -35,6 +35,7 @@ def _vehicle(**overrides) -> SimpleNamespace:
         "has_direct_charge": True,
         "remote_climatise_on": False,
         "direct_charge_on": False,
+        "seat_heating": {"frontLeft": True, "rearRight": False},
     }
     attrs.update(overrides)
     return SimpleNamespace(**attrs)
@@ -105,7 +106,7 @@ async def test_climatise_turn_on_off_invoke_remote_service():
     switch = _make(coord, vehicle, "climatise")
 
     await switch.async_turn_on()
-    vehicle.remote_services.climatise_on.assert_awaited_once()
+    vehicle.remote_services.climatise_on.assert_awaited_once_with(front_left=True, rear_right=False)
 
     await switch.async_turn_off()
     vehicle.remote_services.climatise_off.assert_awaited_once()

@@ -337,6 +337,12 @@
             "name": "Termina"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura esterna"
+      },
+      "oil_level": {
+        "name": "Livello dell'olio"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Riscaldamento sedile anteriore sinistro",
-          "description": "Se attivare il riscaldamento del sedile anteriore sinistro (predefinito disattivato)"
+          "description": "Se attivare il riscaldamento del sedile anteriore sinistro (predefinito: come selezionato attualmente nel veicolo)"
         },
         "front_right": {
           "name": "Riscaldamento sedile anteriore destro",
-          "description": "Se attivare il riscaldamento del sedile anteriore destro (predefinito disattivato)"
+          "description": "Se attivare il riscaldamento del sedile anteriore destro (predefinito: come selezionato attualmente nel veicolo)"
         },
         "rear_left": {
           "name": "Riscaldamento sedile posteriore sinistro",
-          "description": "Se attivare il riscaldamento del sedile posteriore sinistro (predefinito disattivato)"
+          "description": "Se attivare il riscaldamento del sedile posteriore sinistro (predefinito: come selezionato attualmente nel veicolo)"
         },
         "rear_right": {
           "name": "Riscaldamento sedile posteriore destro",
-          "description": "Se attivare il riscaldamento del sedile posteriore destro (predefinito disattivato)"
+          "description": "Se attivare il riscaldamento del sedile posteriore destro (predefinito: come selezionato attualmente nel veicolo)"
         }
       }
     },

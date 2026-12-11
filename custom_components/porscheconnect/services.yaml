@@ -18,25 +18,21 @@ climatisation_start:
     front_left:
       example: true
       required: false
-      default: false
       selector:
         boolean:
     front_right:
       example: false
       required: false
-      default: false
       selector:
         boolean:
     rear_left:
       example: false
       required: false
-      default: false
       selector:
         boolean:
     rear_right:
       example: false
       required: false
-      default: false
       selector:
         boolean:
 

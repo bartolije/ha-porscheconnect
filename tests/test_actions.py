@@ -111,6 +111,28 @@ async def test_climate(hass: HomeAssistant, car) -> None:
     car.remote_services.climatise_off.assert_awaited_once()
 
 
+async def test_climate_keeps_the_cars_zones_and_shows_the_error(
+    hass: HomeAssistant, car
+) -> None:
+    """Starting from HA sends the zones the car has selected, not all off."""
+    car.seat_heating = {"frontLeft": True, "frontRight": False, "rearLeft": True}
+    car.data["HVAC_SUMMARY"] = {"status": "ERROR", "errorReason": "LOW_HV_BATTERY"}
+    climate = _entity(hass, "climate", car.vin)
+
+    await _call(hass, "climate", "turn_on", climate)
+
+    kwargs = car.remote_services.climatise_on.await_args.kwargs
+    assert (kwargs["front_left"], kwargs["front_right"], kwargs["rear_left"]) == (
+        True,
+        False,
+        True,
+    )
+    assert "rear_right" not in kwargs
+    attributes = hass.states.get(climate).attributes
+    assert attributes["error_reason"] == "low_hv_battery"
+    assert attributes["rear_left"] is True
+
+
 @pytest.mark.parametrize(
     ("domain", "action", "platform", "suffix", "command", "data", "key"),
     [

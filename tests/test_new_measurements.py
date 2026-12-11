@@ -8,10 +8,12 @@ from __future__ import annotations
 import pytest
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from types import SimpleNamespace
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.porscheconnect.const import DOMAIN
+from custom_components.porscheconnect.sensor import _charging_rate, _outdoor_temperature
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -227,3 +229,75 @@ async def test_charging_target_only_when_the_car_has_one(
     for platform, key in [("sensor", "charging_target"), ("number", "target_soc")]:
         entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{mock_vehicle.vin}-{key}")
         assert (entity_id is not None) is created, key
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ({"CHARGING_RATE": {"chargingRate": 2.5}}, 150),
+        # Panamera G3 PHEV: no chargingRate while charging, the library adds 0 km/h.
+        (
+            {
+                "CHARGING_RATE": {"chargingRate-kph": 0, "chargingPowerkW": 1.32},
+                "CHARGING_SUMMARY": {"status": "CHARGING"},
+            },
+            None,
+        ),
+        ({"CHARGING_RATE": {}, "CHARGING_SUMMARY": {"status": "CHARGING_PAUSED"}}, 0),
+        (
+            {
+                "CHARGING_RATE": {"chargingPowerkW": 1.32},
+                "CHARGING_SUMMARY": {"status": "CHARGING_SOC_NOT_REACHABLE"},
+            },
+            None,
+        ),
+    ],
+)
+def test_charging_rate_is_unknown_when_the_car_does_not_send_it(
+    data: dict, expected: float | None
+) -> None:
+    """km/h comes from chargingRate only, not from the library's default 0."""
+    assert _charging_rate(SimpleNamespace(data=data)) == expected
+
+
+@pytest.mark.parametrize(
+    ("kelvin", "expected"),
+    [(276.15, 3.0), (0.05, None), (400, None), (None, None)],
+)
+def test_outdoor_temperature_rejects_implausible_values(
+    kelvin: float | None, expected: float | None
+) -> None:
+    """Kelvin to °C; 0.05 K, seen for a whole night on a Panamera G3, is dropped."""
+    data = {"HVAC_SUMMARY": {"outdoorTemperature": kelvin}}
+    assert _outdoor_temperature(SimpleNamespace(data=data)) == expected
+
+
+async def test_outdoor_temperature_oil_level_and_charging_attributes(
+    hass: HomeAssistant, mock_config_entry, mock_vehicle, mock_connection_cls, mock_account_cls
+) -> None:
+    """New sensors, and when the car measured a value and why charging stopped."""
+    mock_vehicle.data |= {
+        "HVAC_SUMMARY": {"lastModified": "2026-12-11T18:11:56Z", "outdoorTemperature": 276.15},
+        "OIL_LEVEL_CURRENT": {"lastModified": "2026-12-11T18:10:45Z", "percent": 100},
+        "CHARGING_SUMMARY": {
+            "lastModified": "2026-12-09T08:00:00Z",
+            "status": "CHARGING_ERROR",
+            "reason": {"error": "GENERAL_ERROR"},
+        },
+    }
+    await _setup(hass, mock_config_entry)
+    vin = mock_vehicle.vin
+    registry = er.async_get(hass)
+
+    def _attributes(key: str) -> dict:
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{vin}-{key}")
+        return dict(hass.states.get(entity_id).attributes)
+
+    assert float(_state(hass, "sensor", vin, "outdoor_temperature")) == 3.0
+    assert _attributes("outdoor_temperature")["last_modified"] == "2026-12-11T18:11:56Z"
+    assert _state(hass, "sensor", vin, "oil_level") == "100"
+    assert _state(hass, "sensor", vin, "charging_status") == "charging_error"
+    assert _attributes("charging_status").items() >= {
+        "error_reason": "general_error",
+        "last_modified": "2026-12-09T08:00:00Z",
+    }.items()
