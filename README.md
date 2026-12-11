@@ -138,7 +138,7 @@ actually reports, so a petrol car has no charging entities.
 | Range and energy   | Range, fuel level, battery level, electric range, mileage                                        |
 | Charging           | Status, power, maximum power, type, mode, end time, charge target, direct charging               |
 | Doors and security | Lock, each door, window and lid, sunroof, convertible top, parking brake and lights              |
-| Comfort            | Climatisation with a target temperature                                                          |
+| Comfort            | Climatisation with a target temperature, outdoor temperature                                     |
 | Position           | The car on your map (not created while privacy mode is on in the car)                            |
 | Tires and service  | Tire pressure status, pressure and deviation per tire, service, oil change, dashboard alerts     |
 | Trips              | Distance, driving time, trips and consumption of the month                                       |
@@ -166,12 +166,14 @@ them from the device page if you want them.
 | Maximum charging power ³ | Highest power available for the current charge, in kW | Electric and plug-in hybrid |
 | Charging type ³ | AC, DC or wireless | Electric and plug-in hybrid |
 | Charging mode ³ | Direct charging, timer, departure or charging profile | Electric and plug-in hybrid |
-| Charging rate ² | Range gained per hour of charging | Electric and plug-in hybrid |
+| Charging rate ² | Range gained per hour of charging (unknown on cars that don't report it) | Electric and plug-in hybrid |
 | Charging ends | Time the charge is expected to end | Electric and plug-in hybrid |
 | Charging target | Battery level the charge stops at | Cars with a charging target setting |
 | Energy charged in the last session ¹ | Energy of the last charge, in kWh | Cars that report it |
 | Battery energy status ¹ | Normal, warning or critical | Cars that report it |
 | Battery temperature ¹ | Temperature of the battery | Cars that report it |
+| Outdoor temperature ³ | Temperature outside the car (unknown when the car sends an impossible value) | Cars that report it |
+| Oil level ³ | Engine oil level, in percent | Cars that report it |
 | Distance to service, Time to service | When the next service is due | Cars that report it |
 | Distance and time to oil service ² | When the next oil change is due | Cars that report it |
 | Distance and time to intermediate service ² | When the intermediate service is due | Cars that report it |
@@ -183,6 +185,11 @@ them from the device page if you want them.
 | Anti-theft mode | Service, transport or disarmed mode of the Vehicle Tracking System, with its end time | Cars with the Vehicle Tracking System |
 | Last update from the car | When the car last sent its data | Cars that report it |
 | Software update status ³ | State of the over-the-air update, as the car reports it | Cars that report it |
+
+A sensor read from one measurement has a `last_modified` attribute: when the
+car measured the value. Without mobile reception the car sends nothing, and
+Porsche keeps serving the last values it received. The charging status also
+gives why a charge pauses or fails (`pause_reason`, `error_reason`).
 
 **Binary sensors**
 
@@ -206,7 +213,7 @@ them from the device page if you want them.
 | Entity | What it does | Available on |
 | ------ | ------------ | ------------ |
 | Door lock (`lock`) | Locks and unlocks the car; unlocking needs your PIN | Every car |
-| The car itself (`climate`) | Starts and stops the climatisation, with a target temperature | Electric and plug-in hybrid with remote services |
+| The car itself (`climate`) | Starts and stops the climatisation, with a target temperature; the seats selected in the car and the reason of a climatisation error (`low_hv_battery`…) are attributes | Electric and plug-in hybrid with remote services |
 | Remote climatisation ² (`switch`) | Same command as the climate entity, without a temperature | Electric and plug-in hybrid with remote services |
 | Direct charging (`switch`) | Charges now, ignoring the timers | Cars with direct charging |
 | Target state of charge (`number`) | Sets the level the charge stops at, 25 to 100 % | Cars with a charging target setting and remote services |
@@ -244,10 +251,10 @@ Starts the climatisation, with an optional temperature and seat heating.
 | ------------- | -------- | ------- | ----------------------------------------------- |
 | `vehicle`     | yes      |         | The Porsche device.                             |
 | `temperature` | no       | 20 °C   | 15 to 30 °C, in steps of 0.5.                   |
-| `front_left`  | no       | false   | Heat the front left seat, if the car has it.    |
-| `front_right` | no       | false   | Heat the front right seat, if the car has it.   |
-| `rear_left`   | no       | false   | Heat the rear left seat, if the car has it.     |
-| `rear_right`  | no       | false   | Heat the rear right seat, if the car has it.    |
+| `front_left`  | no       | car's   | Heat the front left seat, if the car has it.    |
+| `front_right` | no       | car's   | Heat the front right seat, if the car has it.   |
+| `rear_left`   | no       | car's   | Heat the rear left seat, if the car has it.     |
+| `rear_right`  | no       | car's   | Heat the rear right seat, if the car has it.    |
 
 ```yaml
 action: porscheconnect.climatisation_start
@@ -256,6 +263,11 @@ data:
   temperature: 21
   front_left: true
 ```
+
+A seat left out keeps the choice saved in the car, which the car also uses
+when it climatises on its own (on unlocking, before a departure): the climate
+entity and the switch send that choice too, so starting from Home Assistant
+never clears it.
 
 Asking for a seat the car does not have, or for a car without remote
 climatisation, fails with a clear error instead of doing nothing.

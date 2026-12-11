@@ -33,6 +33,7 @@ def _vehicle(**overrides) -> SimpleNamespace:
         "remote_climatise_on": False,
         "climatisation_target_temperature": None,
         "climatisation_remaining_time": None,
+        "seat_heating": None,
     }
     attrs.update(overrides)
     return SimpleNamespace(**attrs)
@@ -152,5 +153,5 @@ def test_target_follows_the_car_only_while_running():
     vehicle.climatisation_remaining_time = 14
     climate._handle_coordinator_update()
     assert climate.native_target_temperature == 21.5
-    assert climate.extra_state_attributes == {"remaining_time": 14}
+    assert climate.extra_state_attributes["remaining_time"] == 14
 

@@ -337,6 +337,12 @@
             "name": "Ends at"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "oil_level": {
+        "name": "Oil level"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Seat heating front left",
-          "description": "If front left seat heater should be activated (default off)"
+          "description": "If front left seat heater should be activated (default: as currently selected in the car)"
         },
         "front_right": {
           "name": "Seat heating front right",
-          "description": "If front right seat heater should be activated (default off)"
+          "description": "If front right seat heater should be activated (default: as currently selected in the car)"
         },
         "rear_left": {
           "name": "Seat heating rear left",
-          "description": "If rear left seat heater should be activated (default off)"
+          "description": "If rear left seat heater should be activated (default: as currently selected in the car)"
         },
         "rear_right": {
           "name": "Seat heating rear right",
-          "description": "If rear right seat heater should be activated (default off)"
+          "description": "If rear right seat heater should be activated (default: as currently selected in the car)"
         }
       }
     },

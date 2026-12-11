@@ -337,6 +337,12 @@
             "name": "Slutar"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Utomhustemperatur"
+      },
+      "oil_level": {
+        "name": "Oljenivå"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Sätesvärme fram vänster",
-          "description": "Om sätesvärmen fram vänster ska aktiveras (standard av)"
+          "description": "Om sätesvärmen fram vänster ska aktiveras (standard: som för närvarande valt i bilen)"
         },
         "front_right": {
           "name": "Sätesvärme fram höger",
-          "description": "Om sätesvärmen fram höger ska aktiveras (standard av)"
+          "description": "Om sätesvärmen fram höger ska aktiveras (standard: som för närvarande valt i bilen)"
         },
         "rear_left": {
           "name": "Sätesvärme bak vänster",
-          "description": "Om sätesvärmen bak vänster ska aktiveras (standard av)"
+          "description": "Om sätesvärmen bak vänster ska aktiveras (standard: som för närvarande valt i bilen)"
         },
         "rear_right": {
           "name": "Sätesvärme bak höger",
-          "description": "Om sätesvärmen bak höger ska aktiveras (standard av)"
+          "description": "Om sätesvärmen bak höger ska aktiveras (standard: som för närvarande valt i bilen)"
         }
       }
     },

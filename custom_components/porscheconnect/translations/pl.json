@@ -337,6 +337,12 @@
             "name": "Koniec o"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "oil_level": {
+        "name": "Poziom oleju"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Ogrzewanie przedniego lewego fotela",
-          "description": "Czy włączyć ogrzewanie przedniego lewego fotela (domyślnie wyłączone)"
+          "description": "Czy włączyć ogrzewanie przedniego lewego fotela (domyślnie: jak obecnie wybrano w samochodzie)"
         },
         "front_right": {
           "name": "Ogrzewanie przedniego prawego fotela",
-          "description": "Czy włączyć ogrzewanie przedniego prawego fotela (domyślnie wyłączone)"
+          "description": "Czy włączyć ogrzewanie przedniego prawego fotela (domyślnie: jak obecnie wybrano w samochodzie)"
         },
         "rear_left": {
           "name": "Ogrzewanie tylnego lewego siedzenia",
-          "description": "Czy włączyć ogrzewanie tylnego lewego siedzenia (domyślnie wyłączone)"
+          "description": "Czy włączyć ogrzewanie tylnego lewego siedzenia (domyślnie: jak obecnie wybrano w samochodzie)"
         },
         "rear_right": {
           "name": "Ogrzewanie tylnego prawego siedzenia",
-          "description": "Czy włączyć ogrzewanie tylnego prawego siedzenia (domyślnie wyłączone)"
+          "description": "Czy włączyć ogrzewanie tylnego prawego siedzenia (domyślnie: jak obecnie wybrano w samochodzie)"
         }
       }
     },

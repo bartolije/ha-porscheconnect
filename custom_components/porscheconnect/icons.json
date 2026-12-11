@@ -127,6 +127,9 @@
       },
       "software_update_status": {
         "default": "mdi:update"
+      },
+      "oil_level": {
+        "default": "mdi:oil-level"
       }
     },
     "device_tracker": {

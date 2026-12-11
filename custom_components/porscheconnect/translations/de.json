@@ -337,6 +337,12 @@
             "name": "Endet am"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Außentemperatur"
+      },
+      "oil_level": {
+        "name": "Ölstand"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Sitzheizung vorne links",
-          "description": "Ob die Sitzheizung vorne links aktiviert werden soll (Standard aus)"
+          "description": "Ob die Sitzheizung vorne links aktiviert werden soll (Standard: wie aktuell im Fahrzeug gewählt)"
         },
         "front_right": {
           "name": "Sitzheizung vorne rechts",
-          "description": "Ob die Sitzheizung vorne rechts aktiviert werden soll (Standard aus)"
+          "description": "Ob die Sitzheizung vorne rechts aktiviert werden soll (Standard: wie aktuell im Fahrzeug gewählt)"
         },
         "rear_left": {
           "name": "Sitzheizung hinten links",
-          "description": "Ob die Sitzheizung hinten links aktiviert werden soll (Standard aus)"
+          "description": "Ob die Sitzheizung hinten links aktiviert werden soll (Standard: wie aktuell im Fahrzeug gewählt)"
         },
         "rear_right": {
           "name": "Sitzheizung hinten rechts",
-          "description": "Ob die Sitzheizung hinten rechts aktiviert werden soll (Standard aus)"
+          "description": "Ob die Sitzheizung hinten rechts aktiviert werden soll (Standard: wie aktuell im Fahrzeug gewählt)"
         }
       }
     },

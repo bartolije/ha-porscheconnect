@@ -32,7 +32,7 @@ ATTR_REAR_RIGHT = "rear_right"
 # as exposed in `HVAC_SUMMARY.climateZonesEnabled`. The set of keys actually
 # present in that payload is per-vehicle: zones the car does not physically have
 # are simply missing from the payload (not set to false). See issue #292.
-_ZONE_ATTR_TO_API_KEY: dict[str, str] = {
+ZONE_ATTR_TO_API_KEY: dict[str, str] = {
     ATTR_FRONT_LEFT: "frontLeft",
     ATTR_FRONT_RIGHT: "frontRight",
     ATTR_REAR_LEFT: "rearLeft",
@@ -40,20 +40,28 @@ _ZONE_ATTR_TO_API_KEY: dict[str, str] = {
 }
 
 
-def _resolve_climate_zone_kwargs(
+def resolve_climate_zone_kwargs(
     vehicle: PorscheVehicle,
     service_data: Mapping[str, Any],
 ) -> dict[str, bool]:
     """Filter requested seat-heating zones against the vehicle's capabilities.
 
-    Returns the kwargs dict to pass to `climatise_on`. Raises
+    Returns the kwargs dict to pass to `climatise_on`: the zones the car has
+    selected, changed by the ones requested. The car keeps the zones sent as
+    its preference (also used when it climatises on unlocking), so a zone left
+    out must keep its value rather than fall back to off. Raises
     `ServiceValidationError` if the caller requested a zone the vehicle does
     not physically have (issue #292).
     """
-    supported_zones: set[str] = set(vehicle.seat_heating or {})
+    current = vehicle.seat_heating or {}
+    supported_zones: set[str] = set(current)
 
-    zone_kwargs: dict[str, bool] = {}
-    for attr_name, api_key in _ZONE_ATTR_TO_API_KEY.items():
+    zone_kwargs: dict[str, bool] = {
+        attr_name: bool(current[api_key])
+        for attr_name, api_key in ZONE_ATTR_TO_API_KEY.items()
+        if api_key in current
+    }
+    for attr_name, api_key in ZONE_ATTR_TO_API_KEY.items():
         requested = service_data.get(attr_name)
         if requested is None:
             continue
@@ -166,13 +174,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         # in `HVAC_SUMMARY.climateZonesEnabled`. A missing key means
         # "not available", not "false" — so derive the supported set from
         # the actual payload instead of hardcoding all four zones (#292).
-        zone_kwargs = _resolve_climate_zone_kwargs(vehicle, service_call.data)
+        zone_kwargs = resolve_climate_zone_kwargs(vehicle, service_call.data)
 
         LOGGER.debug(
-            "Starting climatisation on %s: temperature=%s, zones=%s",
+            "Starting climatisation on %s: temperature=%s",
             vehicle.vin,
             temperature,
-            zone_kwargs,
         )
         try:
             await vehicle.remote_services.climatise_on(

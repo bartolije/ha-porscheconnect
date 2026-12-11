@@ -337,6 +337,12 @@
             "name": "Fin"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Température extérieure"
+      },
+      "oil_level": {
+        "name": "Niveau d'huile"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Chauffage siège avant gauche",
-          "description": "Active le chauffage du siège avant gauche (désactivé par défaut)"
+          "description": "Active le chauffage du siège avant gauche (par défaut : comme sélectionné dans la voiture)"
         },
         "front_right": {
           "name": "Chauffage siège avant droit",
-          "description": "Active le chauffage du siège avant droit (désactivé par défaut)"
+          "description": "Active le chauffage du siège avant droit (par défaut : comme sélectionné dans la voiture)"
         },
         "rear_left": {
           "name": "Chauffage siège arrière gauche",
-          "description": "Active le chauffage du siège arrière gauche (désactivé par défaut)"
+          "description": "Active le chauffage du siège arrière gauche (par défaut : comme sélectionné dans la voiture)"
         },
         "rear_right": {
           "name": "Chauffage siège arrière droit",
-          "description": "Active le chauffage du siège arrière droit (désactivé par défaut)"
+          "description": "Active le chauffage du siège arrière droit (par défaut : comme sélectionné dans la voiture)"
         }
       }
     },

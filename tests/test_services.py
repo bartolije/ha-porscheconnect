@@ -1,6 +1,6 @@
 """Unit tests for the Porsche Connect services.
 
-Covers the pure helper `_resolve_climate_zone_kwargs` (issue #292 zone
+Covers the pure helper `resolve_climate_zone_kwargs` (issue #292 zone
 filtering) in isolation, plus a full-setup integration test of the
 `climatisation_start` handler verifying the device→vehicle resolution and the
 Celsius→Kelvin temperature conversion.
@@ -17,7 +17,7 @@ from custom_components.porscheconnect.services import (
     ATTR_FRONT_RIGHT,
     ATTR_REAR_LEFT,
     ATTR_REAR_RIGHT,
-    _resolve_climate_zone_kwargs,
+    resolve_climate_zone_kwargs,
 )
 
 
@@ -33,7 +33,7 @@ def _vehicle(**zones) -> SimpleNamespace:
 def test_requested_and_supported_zone_is_returned():
     """A requested zone present in the payload comes back in the kwargs."""
     vehicle = _vehicle(frontLeft=False)
-    kwargs = _resolve_climate_zone_kwargs(vehicle, {ATTR_FRONT_LEFT: True})
+    kwargs = resolve_climate_zone_kwargs(vehicle, {ATTR_FRONT_LEFT: True})
     assert kwargs == {ATTR_FRONT_LEFT: True}
 
 
@@ -41,22 +41,21 @@ def test_unsupported_zone_requested_true_raises():
     """Enabling a zone the car doesn't have fails loudly."""
     vehicle = _vehicle(frontLeft=False)
     with pytest.raises(ServiceValidationError):
-        _resolve_climate_zone_kwargs(vehicle, {ATTR_FRONT_RIGHT: True})
+        resolve_climate_zone_kwargs(vehicle, {ATTR_FRONT_RIGHT: True})
 
 
 def test_unsupported_zone_requested_false_is_skipped():
     """Disabling an unsupported zone is harmless: no error, not in kwargs."""
     vehicle = _vehicle(frontLeft=False)
-    kwargs = _resolve_climate_zone_kwargs(vehicle, {ATTR_REAR_LEFT: False})
-    assert kwargs == {}
+    kwargs = resolve_climate_zone_kwargs(vehicle, {ATTR_REAR_LEFT: False})
+    assert kwargs == {ATTR_FRONT_LEFT: False}
 
 
-def test_zone_not_requested_is_omitted():
-    """A zone left unset (None) is omitted entirely from the kwargs."""
+def test_zone_not_requested_keeps_the_cars_selection():
+    """A zone left unset keeps the car's value: the car stores what is sent."""
     vehicle = _vehicle(frontLeft=True, rearRight=True)
-    kwargs = _resolve_climate_zone_kwargs(vehicle, {ATTR_FRONT_LEFT: True})
-    assert kwargs == {ATTR_FRONT_LEFT: True}
-    assert ATTR_REAR_RIGHT not in kwargs
+    kwargs = resolve_climate_zone_kwargs(vehicle, {ATTR_FRONT_LEFT: False})
+    assert kwargs == {ATTR_FRONT_LEFT: False, ATTR_REAR_RIGHT: True}
     assert ATTR_FRONT_RIGHT not in kwargs
 
 

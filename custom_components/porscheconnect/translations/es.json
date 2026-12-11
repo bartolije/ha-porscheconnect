@@ -337,6 +337,12 @@
             "name": "Finaliza"
           }
         }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "oil_level": {
+        "name": "Nivel de aceite"
       }
     },
     "number": {
@@ -417,19 +423,19 @@
         },
         "front_left": {
           "name": "Calefacción del asiento delantero izquierdo",
-          "description": "Si se debe activar la calefacción del asiento delantero izquierdo (predeterminado desactivado)"
+          "description": "Si se debe activar la calefacción del asiento delantero izquierdo (predeterminado: según la selección actual del vehículo)"
         },
         "front_right": {
           "name": "Calefacción del asiento delantero derecho",
-          "description": "Si se debe activar la calefacción del asiento delantero derecho (predeterminado desactivado)"
+          "description": "Si se debe activar la calefacción del asiento delantero derecho (predeterminado: según la selección actual del vehículo)"
         },
         "rear_left": {
           "name": "Calefacción del asiento trasero izquierdo",
-          "description": "Si se debe activar la calefacción del asiento trasero izquierdo (predeterminado desactivado)"
+          "description": "Si se debe activar la calefacción del asiento trasero izquierdo (predeterminado: según la selección actual del vehículo)"
         },
         "rear_right": {
           "name": "Calefacción del asiento trasero derecho",
-          "description": "Si se debe activar la calefacción del asiento trasero derecho (predeterminado desactivado)"
+          "description": "Si se debe activar la calefacción del asiento trasero derecho (predeterminado: según la selección actual del vehículo)"
         }
       }
     },
