@@ -19,14 +19,14 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
-from pyporscheconnectapi.account import PorscheConnectAccount
-from pyporscheconnectapi.exceptions import (
+from pyporscheconnectapi_bartolije.account import PorscheConnectAccount
+from pyporscheconnectapi_bartolije.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheLoginThrottledError,
     PorscheWrongCredentialsError,
 )
-from pyporscheconnectapi.vehicle import PorscheVehicle
+from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
 
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 

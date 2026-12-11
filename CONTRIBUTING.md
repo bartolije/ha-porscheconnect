@@ -74,7 +74,7 @@ source venv/bin/activate
 # Install requirements (tests, ruff, mypy, pre-commit)
 pip install -r requirements_dev.txt
 # Run tests with code coverage: CI fails under 95 %
-pytest --durations=10 --cov=custom_components.porscheconnect tests
+pytest --durations=10 --cov=custom_components.myporscheconnect tests
 # Lint, format check and type check, as CI does
 ruff check && ruff format --check && mypy
 ```

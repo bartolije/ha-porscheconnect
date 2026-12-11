@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from pyporscheconnectapi.vehicle import PorscheVehicle
+from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
 
 from .const import DOMAIN
 from .coordinator import PorscheConnectDataUpdateCoordinator

@@ -406,6 +406,9 @@
     },
     "pin_code_invalid": {
       "message": "PIN-koden är den fyrsiffriga säkerhetskoden i My Porsche-appen."
+    },
+    "legacy_entry_busy": {
+      "message": "Väntar på att den gamla Porsche Connect-posten {title} ska laddas klart"
     }
   },
   "services": {

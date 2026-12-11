@@ -12,10 +12,13 @@ from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
-from pyporscheconnectapi.exceptions import PorscheExceptionError
-from pyporscheconnectapi.vehicle import PorscheVehicle
+from homeassistant.helpers.service import async_set_service_schema
+from homeassistant.loader import async_get_integration
+from homeassistant.util.yaml import load_yaml_dict
+from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
 
-from .const import DOMAIN
+from .const import DOMAIN, LEGACY_DOMAIN
 from .coordinator import PorscheConnectConfigEntry
 
 LOGGER = logging.getLogger(__name__)
@@ -151,11 +154,12 @@ def _resolve_vehicle(
 
 
 @callback
-def async_setup_services(hass: HomeAssistant) -> None:
+def async_setup_services(hass: HomeAssistant, domain: str = DOMAIN) -> None:
     """Register Porsche Connect services at the domain level.
 
     Idempotent: re-registering an already-registered service is a no-op so
-    that setup-on-second-entry doesn't blow up.
+    that setup-on-second-entry doesn't blow up. `domain` is LEGACY_DOMAIN for
+    the pre-2.0 names, kept for the entries taken over from it.
     """
 
     async def climatisation_start(service_call: ServiceCall) -> None:
@@ -230,15 +234,32 @@ def async_setup_services(hass: HomeAssistant) -> None:
             ) from ex
 
     hass.services.async_register(
-        DOMAIN,
+        domain,
         SERVICE_CLIMATISATION_START,
         climatisation_start,
         schema=SERVICE_CLIMATISATION_START_SCHEMA,
     )
 
     hass.services.async_register(
-        DOMAIN,
+        domain,
         SERVICE_CLIMATISATION_STOP,
         climatisation_stop,
         schema=SERVICE_VEHICLE_SCHEMA,
     )
+
+
+async def async_setup_legacy_services(hass: HomeAssistant) -> None:
+    """Keep the pre-2.0 `porscheconnect.*` action names working.
+
+    No `porscheconnect` integration is left to describe them: without the
+    description, HA logs "Failed to load services.yaml" at each start.
+    """
+    if hass.services.has_service(LEGACY_DOMAIN, SERVICE_CLIMATISATION_START):
+        return  # registered already, or by the upstream integration: leave it
+    async_setup_services(hass, LEGACY_DOMAIN)
+    integration = await async_get_integration(hass, DOMAIN)
+    described = await hass.async_add_executor_job(
+        load_yaml_dict, str(integration.file_path / "services.yaml")
+    )
+    for service in (SERVICE_CLIMATISATION_START, SERVICE_CLIMATISATION_STOP):
+        async_set_service_schema(hass, LEGACY_DOMAIN, service, described[service])

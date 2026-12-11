@@ -12,9 +12,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
-from pyporscheconnectapi.exceptions import PorscheExceptionError
+from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
 
-from custom_components.porscheconnect.switch import SWITCH_TYPES, PorscheSwitch
+from custom_components.myporscheconnect.switch import SWITCH_TYPES, PorscheSwitch
 
 
 def _vehicle(**overrides) -> SimpleNamespace:

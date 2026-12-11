@@ -48,7 +48,7 @@ body:
         ```yaml
         logger:
           logs:
-            custom_components.porscheconnect: debug
-            pyporscheconnectapi: debug
+            custom_components.myporscheconnect: debug
+            pyporscheconnectapi_bartolije: debug
         ```
       render: text

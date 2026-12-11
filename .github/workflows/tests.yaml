@@ -90,7 +90,7 @@ jobs:
             --durations=10 \
             -n auto \
             -p no:sugar \
-            --cov=custom_components.porscheconnect \
+            --cov=custom_components.myporscheconnect \
             --cov-branch \
             tests
       - name: Every module above 95 %, the config flow at 100 %

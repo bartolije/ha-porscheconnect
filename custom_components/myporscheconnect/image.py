@@ -8,7 +8,7 @@ from homeassistant.components.image import Image, ImageEntity, ImageEntityDescri
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
-from pyporscheconnectapi.vehicle import PorscheVehicle
+from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
 
 from .coordinator import (
     PorscheConnectConfigEntry,

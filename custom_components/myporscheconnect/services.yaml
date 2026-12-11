@@ -4,7 +4,7 @@ climatisation_start:
       required: true
       selector:
         device:
-          integration: porscheconnect
+          integration: myporscheconnect
     temperature:
       example: "20"
       required: false
@@ -42,4 +42,4 @@ climatisation_stop:
       required: true
       selector:
         device:
-          integration: porscheconnect
+          integration: myporscheconnect

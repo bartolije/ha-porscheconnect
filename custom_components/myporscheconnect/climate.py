@@ -13,8 +13,8 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyporscheconnectapi.exceptions import PorscheExceptionError
-from pyporscheconnectapi.vehicle import PorscheVehicle
+from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
 
 from .const import DOMAIN
 from .coordinator import (

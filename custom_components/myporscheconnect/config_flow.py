@@ -15,22 +15,27 @@ from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
 )
-from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
+from homeassistant.const import (
+    CONF_ACCESS_TOKEN,
+    CONF_EMAIL,
+    CONF_PASSWORD,
+    CONF_SCAN_INTERVAL,
+)
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
-from pyporscheconnectapi.connection import Connection
-from pyporscheconnectapi.exceptions import (
+from pyporscheconnectapi_bartolije.connection import Connection
+from pyporscheconnectapi_bartolije.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,
 )
 
 from . import async_close_porsche_client, async_create_porsche_client
-from .const import CONF_CAPTCHA_CODE, DOMAIN
+from .const import CONF_CAPTCHA_CODE, DOMAIN, TRANSIENT_AUTH_FIELDS
 
 if TYPE_CHECKING:
     import httpx2
@@ -151,6 +156,29 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(self._email)
         self._abort_if_unique_id_configured()
         return await self._async_login()
+
+    async def async_step_import(self, import_data: dict[str, Any]) -> ConfigFlowResult:
+        """Take over an entry of the pre-2.0 `porscheconnect` domain.
+
+        Started by the 1.3.0 code once this domain is installed. The new entry
+        reuses the stored token, so no login; its setup moves the old devices
+        and entities over and removes the old entry (_async_adopt_legacy_entry).
+        """
+        legacy = self.hass.config_entries.async_get_entry(import_data["entry_id"])
+        if legacy is None:
+            return self.async_abort(reason="already_configured")
+        # Same clean-up as async_migrate_entry, for entries older than 1.1.
+        email = legacy.data[CONF_EMAIL].strip().lower()
+        await self.async_set_unique_id(email)
+        self._abort_if_unique_id_configured()
+        data = {
+            key: value
+            for key, value in legacy.data.items()
+            if key not in TRANSIENT_AUTH_FIELDS and key != CONF_SCAN_INTERVAL
+        }
+        return self.async_create_entry(
+            title=legacy.title, data=data | {CONF_EMAIL: email}
+        )
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]

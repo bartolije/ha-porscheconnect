@@ -2,7 +2,13 @@
 
 from homeassistant.const import Platform
 
-DOMAIN = "porscheconnect"
+DOMAIN = "myporscheconnect"
+# Domain of the releases before 2.0, shared with the upstream integration
+# (CJNE/ha-porscheconnect). Entries taken over from it keep its action names.
+LEGACY_DOMAIN = "porscheconnect"
+CONF_LEGACY = "legacy_domain"
+# Tells our own pre-2.0 folder from the upstream integration's.
+DOCUMENTATION_URL = "https://github.com/bartolije/ha-porscheconnect"
 DEFAULT_SCAN_INTERVAL = 1920
 
 CONF_CAPTCHA_CODE = "captcha_code"

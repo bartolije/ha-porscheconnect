@@ -22,9 +22,9 @@ rules:
   brands:
     status: done
     comment: |
-      The porscheconnect domain is in home-assistant/brands, under
-      custom_integrations/porscheconnect. brand/ in this folder holds this
-      integration's own icon for Home Assistant's local brand images.
+      brand/ in this folder holds the integration's icon, which Home
+      Assistant (2026.3+) shows for the myporscheconnect domain without an
+      entry in home-assistant/brands.
   common-modules:
     status: done
     comment: |

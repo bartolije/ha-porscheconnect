@@ -406,6 +406,9 @@
     },
     "pin_code_invalid": {
       "message": "The PIN is the four-digit security PIN of the My Porsche app."
+    },
+    "legacy_entry_busy": {
+      "message": "Waiting for the old Porsche Connect entry {title} to finish loading"
     }
   },
   "services": {

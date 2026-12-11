@@ -11,8 +11,8 @@ from homeassistant.components.lock import DOMAIN as LOCK_DOMAIN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyporscheconnectapi.exceptions import PorscheExceptionError
-from pyporscheconnectapi.vehicle import PorscheVehicle
+from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
 
 from .const import DOMAIN
 from .coordinator import (

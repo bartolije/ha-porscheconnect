@@ -48,7 +48,7 @@ nothing to configure by hand. Available in eight languages.
   captcha or a new password, Home Assistant simply asks you.
 - **Built to Home Assistant's highest standards.** The integration follows the
   official [quality scale](https://contributors.home-assistant.io/core/quality-scale/)
-  rule by rule ([how each rule is met](custom_components/porscheconnect/quality_scale.yaml)),
+  rule by rule ([how each rule is met](custom_components/myporscheconnect/quality_scale.yaml)),
   with more than 150 automated tests, and it is checked on a real car. Home Assistant does
   not review custom integrations: this is the maintainer's own assessment, open
   for anyone to check.
@@ -95,13 +95,36 @@ supported.
    **My Porsche Connect** and sign in.
 
 The **Porsche Connect** entry of the default HACS store is the original
-integration. Both use the same folder, so keep only one. If you switch from it,
-your entities keep their names and history.
+integration. Since 2.0 the two have their own folders and can be installed side
+by side. To switch from it, delete its entry first: the new entities then take
+the names it frees, and their history with them.
+
+### Upgrading from 1.x
+
+2.0 moved from the `porscheconnect` folder and domain, shared with the original
+integration, to `myporscheconnect`.
+
+- **From 1.3 with HACS**: download the update and restart. Your entry, entities,
+  devices and their history move over by themselves, without signing in again;
+  the old folder is then removed.
+- **From an older 1.x with HACS**: after the update and the restart, your old
+  version keeps running. Add **My Porsche Connect** and sign in: the old entry
+  moves over the same way.
+- **Manual installation**: copy the new folder next to the old one and restart;
+  the move is the same.
+- **Home Assistant Marketplace**: it refuses an update that changes the domain.
+  Delete the integration's entry, uninstall it, install it again, restart and
+  add **My Porsche Connect**. Entity names and history stay; automations that
+  target the device must point at it again.
+
+The actions keep working under their old names (`porscheconnect.climatisation_start`,
+`porscheconnect.climatisation_stop`) for entries that were moved; new
+automations should use `myporscheconnect.`.
 
 <details>
 <summary>Manual installation</summary>
 
-Copy the `custom_components/porscheconnect/` folder of this repository into the
+Copy the `custom_components/myporscheconnect/` folder of this repository into the
 `custom_components/` folder next to your `configuration.yaml`, restart Home
 Assistant, then add the integration as in step 3.
 
@@ -243,7 +266,7 @@ with the diagnostics attached.
 
 ## Actions
 
-### `porscheconnect.climatisation_start`
+### `myporscheconnect.climatisation_start`
 
 Starts the climatisation, with an optional temperature and seat heating.
 
@@ -257,7 +280,7 @@ Starts the climatisation, with an optional temperature and seat heating.
 | `rear_right`  | no       | car's   | Heat the rear right seat, if the car has it.    |
 
 ```yaml
-action: porscheconnect.climatisation_start
+action: myporscheconnect.climatisation_start
 data:
   vehicle: 1a2b3c4d5e6f7890abcdef1234567890   # device id of the Porsche
   temperature: 21
@@ -272,12 +295,12 @@ never clears it.
 Asking for a seat the car does not have, or for a car without remote
 climatisation, fails with a clear error instead of doing nothing.
 
-### `porscheconnect.climatisation_stop`
+### `myporscheconnect.climatisation_stop`
 
 Stops the climatisation. Its only parameter is `vehicle`.
 
 ```yaml
-action: porscheconnect.climatisation_stop
+action: myporscheconnect.climatisation_stop
 data:
   vehicle: 1a2b3c4d5e6f7890abcdef1234567890
 ```
@@ -320,7 +343,7 @@ conditions:
     entity_id: sensor.openweathermap_temperature
     below: 5
 actions:
-  - action: porscheconnect.climatisation_start
+  - action: myporscheconnect.climatisation_start
     data:
       vehicle: 1a2b3c4d5e6f7890abcdef1234567890
       temperature: 22
@@ -509,8 +532,8 @@ masked. For more detail, enable debug logs:
 ```yaml
 logger:
   logs:
-    custom_components.porscheconnect: debug
-    pyporscheconnectapi: debug
+    custom_components.myporscheconnect: debug
+    pyporscheconnectapi_bartolije: debug
 ```
 
 The log never holds your password, a token or your PIN. It does name your VIN:

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.porscheconnect.services import (
+from custom_components.myporscheconnect.services import (
     ATTR_FRONT_LEFT,
     ATTR_FRONT_RIGHT,
     ATTR_REAR_LEFT,
@@ -72,7 +72,7 @@ async def test_climatisation_start_service_converts_celsius_to_kelvin(
     """
     from homeassistant.helpers import device_registry as dr
 
-    from custom_components.porscheconnect.const import DOMAIN
+    from custom_components.myporscheconnect.const import DOMAIN
 
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -98,7 +98,7 @@ async def test_climatisation_start_service_converts_celsius_to_kelvin(
 async def _setup_and_get_device(hass, entry, vehicle):
     from homeassistant.helpers import device_registry as dr
 
-    from custom_components.porscheconnect.const import DOMAIN
+    from custom_components.myporscheconnect.const import DOMAIN
 
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -115,7 +115,7 @@ async def test_climatisation_stop_service(
     device = await _setup_and_get_device(hass, mock_config_entry, mock_vehicle)
 
     await hass.services.async_call(
-        "porscheconnect", "climatisation_stop", {"vehicle": device.id}, blocking=True
+        "myporscheconnect", "climatisation_stop", {"vehicle": device.id}, blocking=True
     )
 
     mock_vehicle.remote_services.climatise_off.assert_awaited_once()
@@ -131,13 +131,13 @@ async def test_climatisation_services_report_failures(
     from unittest.mock import AsyncMock
 
     from homeassistant.exceptions import HomeAssistantError
-    from pyporscheconnectapi.exceptions import PorscheExceptionError
+    from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
 
     device = await _setup_and_get_device(hass, mock_config_entry, mock_vehicle)
 
     async def call(vehicle_id: str) -> None:
         await hass.services.async_call(
-            "porscheconnect", service, {"vehicle": vehicle_id}, blocking=True
+            "myporscheconnect", service, {"vehicle": vehicle_id}, blocking=True
         )
 
     failing = AsyncMock(side_effect=PorscheExceptionError("api down"))
@@ -170,7 +170,7 @@ def test_climatisation_start_refuses_a_temperature_the_car_cannot_reach(
     """Same range as the climate entity: 15 to 30 °C."""
     import voluptuous as vol
 
-    from custom_components.porscheconnect.services import (
+    from custom_components.myporscheconnect.services import (
         SERVICE_CLIMATISATION_START_SCHEMA,
     )
 
