@@ -6,7 +6,7 @@ import copy
 from functools import partial
 from typing import TYPE_CHECKING
 
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntryState
 from homeassistant.const import (
     CONF_ACCESS_TOKEN,
     CONF_EMAIL,
@@ -19,6 +19,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.httpx_client import create_async_httpx_client
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import IntegrationNotFound, async_get_integration
 from pyporscheconnectapi.account import PorscheConnectAccount
 from pyporscheconnectapi.connection import Connection
 from pyporscheconnectapi.vehicle import PorscheVehicle
@@ -43,6 +44,23 @@ _UPSTREAM_KEY_RENAMES = {
 }
 
 _MINOR_VERSION = 2
+
+# 2.0 renames the domain to myporscheconnect (to sit next to the upstream
+# integration, which keeps porscheconnect), and HACS installs it next to this
+# folder. Once it is there, this release hands its entries over: the new domain
+# moves the devices and entities, so users keep entity_ids, history and
+# automations without logging in again.
+NEW_DOMAIN = "myporscheconnect"
+_handed_over: set[str] = set()
+
+
+async def _new_domain_installed(hass: HomeAssistant) -> bool:
+    try:
+        await async_get_integration(hass, NEW_DOMAIN)
+    except IntegrationNotFound:
+        return False
+    return True
+
 
 # Platforms with one entity per car: their unique ID is the VIN alone. Older
 # releases appended the platform name, which the entity registry already knows.
@@ -78,7 +96,8 @@ async def async_close_porsche_client(client: httpx2.AsyncClient) -> None:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Porsche Connect integration: its actions."""
-    async_setup_services(hass)
+    if not await _new_domain_installed(hass):  # the new domain keeps these names
+        async_setup_services(hass)
     return True
 
 
@@ -170,6 +189,18 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: PorscheConnectConfigEntry
 ) -> None:
     """Set up an account: log in, read its cars, create their entities."""
+    if await _new_domain_installed(hass):
+        # No platforms: the new domain can only move entities that are not loaded.
+        _handed_over.add(entry.entry_id)
+        hass.async_create_task(
+            hass.config_entries.flow.async_init(
+                NEW_DOMAIN,
+                context={"source": SOURCE_IMPORT},
+                data={"entry_id": entry.entry_id},
+            )
+        )
+        return
+
     client = async_create_porsche_client(hass)
     # Also runs when the setup fails, so no client outlives its entry.
     entry.async_on_unload(partial(async_close_porsche_client, client))
@@ -215,6 +246,8 @@ async def async_unload_entry(
 
     The actions stay registered: they belong to the integration, not the entry.
     """
+    if entry.entry_id in _handed_over:
+        return
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
 
 
@@ -224,7 +257,10 @@ async def async_remove_config_entry_device(
     device_entry: dr.AnyDeviceEntry,
 ) -> bool:
     """Let the user remove the device of a car that is no longer on the account."""
-    if config_entry.state is not ConfigEntryState.LOADED:
+    if (
+        config_entry.state is not ConfigEntryState.LOADED
+        or config_entry.entry_id in _handed_over
+    ):
         # The account cannot be checked. A car still on it comes back at the
         # next setup.
         return True
