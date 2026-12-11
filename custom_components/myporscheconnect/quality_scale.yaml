@@ -47,7 +47,7 @@ rules:
   dependency-transparency:
     status: done
     comment: |
-      One dependency, pyporscheconnectapi-bartolije, pinned: MIT and
+      One dependency, pymyporscheconnect, pinned: MIT and
       Apache-2.0, source on GitHub, tagged releases published to PyPI by a
       public GitHub Actions workflow with trusted publishing.
   docs-actions:

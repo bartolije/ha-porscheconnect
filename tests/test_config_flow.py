@@ -10,7 +10,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
-from pyporscheconnectapi_bartolije.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,

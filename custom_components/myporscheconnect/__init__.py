@@ -23,9 +23,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.httpx_client import create_async_httpx_client
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
-from pyporscheconnectapi_bartolije.account import PorscheConnectAccount
-from pyporscheconnectapi_bartolije.connection import Connection
-from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
+from pymyporscheconnect.account import PorscheConnectAccount
+from pymyporscheconnect.connection import Connection
+from pymyporscheconnect.vehicle import PorscheVehicle
 
 from .const import (
     CONF_LEGACY,

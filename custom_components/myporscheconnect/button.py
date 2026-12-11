@@ -11,8 +11,8 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
-from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
+from pymyporscheconnect.exceptions import PorscheExceptionError
+from pymyporscheconnect.vehicle import PorscheVehicle
 
 from .const import DOMAIN
 from .coordinator import (

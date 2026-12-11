@@ -533,7 +533,7 @@ masked. For more detail, enable debug logs:
 logger:
   logs:
     custom_components.myporscheconnect: debug
-    pyporscheconnectapi_bartolije: debug
+    pymyporscheconnect: debug
 ```
 
 The log never holds your password, a token or your PIN. It does name your VIN:
@@ -566,7 +566,7 @@ remove it before posting.
 This is a fork of [CJNE/ha-porscheconnect](https://github.com/CJNE/ha-porscheconnect)
 by [Johan Isacsson](https://github.com/CJNE) and its contributors, maintained by
 [bartolije](https://github.com/bartolije), with its own version of the library,
-[pyporscheconnectapi-bartolije](https://github.com/bartolije/pyporscheconnectapi).
+[pymyporscheconnect](https://github.com/bartolije/pyporscheconnectapi).
 Fixes that also apply to the original project are sent back to it.
 
 Bug reports and ideas are welcome in the

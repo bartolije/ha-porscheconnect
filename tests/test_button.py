@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
-from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 
 from custom_components.myporscheconnect.button import BUTTON_TYPES, PorscheButton
 

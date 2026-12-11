@@ -131,7 +131,7 @@ async def test_climatisation_services_report_failures(
     from unittest.mock import AsyncMock
 
     from homeassistant.exceptions import HomeAssistantError
-    from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+    from pymyporscheconnect.exceptions import PorscheExceptionError
 
     device = await _setup_and_get_device(hass, mock_config_entry, mock_vehicle)
 

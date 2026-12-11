@@ -105,7 +105,7 @@ $ pre-commit run --all-files
 ## Releasing
 
 The integration depends on its own library,
-[pyporscheconnectapi-bartolije](https://github.com/bartolije/pyporscheconnectapi),
+[pymyporscheconnect](https://github.com/bartolije/pyporscheconnectapi),
 pinned to an exact version in `manifest.json` and `requirements_test.txt`.
 When a change needs a new library version, release in this order:
 

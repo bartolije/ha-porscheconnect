@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.myporscheconnect.const import DOMAIN

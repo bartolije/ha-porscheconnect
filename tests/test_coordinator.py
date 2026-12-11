@@ -9,7 +9,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pyporscheconnectapi_bartolije.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,
@@ -344,7 +344,7 @@ async def test_throttled_login_is_retried_not_reauthenticated(
     mock_account_cls,
 ) -> None:
     """Porsche throttling logins says nothing about the password."""
-    from pyporscheconnectapi_bartolije.exceptions import PorscheLoginThrottledError
+    from pymyporscheconnect.exceptions import PorscheLoginThrottledError
 
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)

@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install the pinned library
-        run: pip install "$(grep '^pyporscheconnectapi_bartolije' requirements_test.txt)"
+        run: pip install "$(grep '^pymyporscheconnect' requirements_test.txt)"
       - name: Check the app version and the login client
         id: check
         # No account needed: the app asks the first endpoint whether its version is
@@ -67,7 +67,7 @@ jobs:
           from pathlib import Path
 
           import httpx
-          from pyporscheconnectapi_bartolije import const as c
+          from pymyporscheconnect import const as c
 
           problems = []
           headers = {"User-Agent": c.USER_AGENT}
@@ -106,7 +106,7 @@ jobs:
           gh label create porsche-api --color B60205 --description "Porsche stopped accepting the library" --force
           if [ "$(gh issue list --state open --label porsche-api --json number --jq length)" = "0" ]; then
             gh issue create --title "Porsche no longer accepts the library" --label porsche-api \
-              --body "$(printf 'The weekly check failed:\n\n```\n%s\n```\n\nLogins will start failing. Update the app version or the login client in `pyporscheconnectapi_bartolije/const.py` to what the current My Porsche app uses.' "$(cat result.txt)")"
+              --body "$(printf 'The weekly check failed:\n\n```\n%s\n```\n\nLogins will start failing. Update the app version or the login client in `pymyporscheconnect/const.py` to what the current My Porsche app uses.' "$(cat result.txt)")"
           fi
       - name: Open an issue when the app is newer
         # Not a failure: Porsche still accepts the library. Sending the new version
@@ -119,5 +119,5 @@ jobs:
           gh label create porsche-app-update --color 0E8A16 --description "A newer My Porsche app is out" --force
           if [ "$(gh issue list --state open --label porsche-app-update --json number --jq length)" = "0" ]; then
             gh issue create --title "Newer My Porsche app: update the user agent" --label porsche-app-update \
-              --body "$(printf '%s\n\nSet `USER_AGENT` in `pyporscheconnectapi_bartolije/const.py` to this version, release the library, then pin it here.' "$(cat update.txt)")"
+              --body "$(printf '%s\n\nSet `USER_AGENT` in `pymyporscheconnect/const.py` to this version, release the library, then pin it here.' "$(cat update.txt)")"
           fi

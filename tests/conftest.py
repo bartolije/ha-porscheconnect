@@ -33,7 +33,7 @@ def mock_config_entry() -> MockConfigEntry:
 
 
 def _make_vehicle() -> SimpleNamespace:
-    """Build a minimal stand-in for `pyporscheconnectapi_bartolije.vehicle.PorscheVehicle`.
+    """Build a minimal stand-in for `pymyporscheconnect.vehicle.PorscheVehicle`.
 
     Only the attributes the integration actually reads are populated.
     """

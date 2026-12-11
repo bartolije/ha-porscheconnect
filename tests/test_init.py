@@ -10,7 +10,7 @@ from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.httpx_client import get_async_client
-from pyporscheconnectapi_bartolije.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheExceptionError,
     PorscheWrongCredentialsError,
 )
@@ -331,7 +331,7 @@ def test_library_pin_is_the_same_everywhere() -> None:
     (pinned,) = (
         line
         for line in (root / "requirements_test.txt").read_text().splitlines()
-        if line.startswith("pyporscheconnectapi-bartolije")
+        if line.startswith("pymyporscheconnect")
     )
     assert manifest["requirements"] == [pinned]
 

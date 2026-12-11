@@ -15,8 +15,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.loader import async_get_integration
 from homeassistant.util.yaml import load_yaml_dict
-from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
-from pyporscheconnectapi_bartolije.vehicle import PorscheVehicle
+from pymyporscheconnect.exceptions import PorscheExceptionError
+from pymyporscheconnect.vehicle import PorscheVehicle
 
 from .const import DOMAIN, LEGACY_DOMAIN
 from .coordinator import PorscheConnectConfigEntry

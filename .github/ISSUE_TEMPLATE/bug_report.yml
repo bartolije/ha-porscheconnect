@@ -49,6 +49,6 @@ body:
         logger:
           logs:
             custom_components.myporscheconnect: debug
-            pyporscheconnectapi_bartolije: debug
+            pymyporscheconnect: debug
         ```
       render: text

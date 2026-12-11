@@ -12,7 +12,7 @@ import pytest
 from homeassistant.components.climate import HVACMode
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.exceptions import HomeAssistantError
-from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 
 from custom_components.myporscheconnect.climate import PorscheClimate
 

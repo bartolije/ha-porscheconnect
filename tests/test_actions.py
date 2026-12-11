@@ -13,7 +13,7 @@ from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
-from pyporscheconnectapi_bartolije.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.myporscheconnect.const import DOMAIN

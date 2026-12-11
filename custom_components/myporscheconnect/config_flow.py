@@ -27,8 +27,8 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-from pyporscheconnectapi_bartolije.connection import Connection
-from pyporscheconnectapi_bartolije.exceptions import (
+from pymyporscheconnect.connection import Connection
+from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,
