@@ -177,10 +177,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
         zone_kwargs = resolve_climate_zone_kwargs(vehicle, service_call.data)
 
         LOGGER.debug(
-            "Starting climatisation on %s: temperature=%s, zones=%s",
+            "Starting climatisation on %s: temperature=%s",
             vehicle.vin,
             temperature,
-            zone_kwargs,
         )
         try:
             await vehicle.remote_services.climatise_on(
