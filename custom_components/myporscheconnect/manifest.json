@@ -1,0 +1,15 @@
+{
+  "domain": "myporscheconnect",
+  "name": "My Porsche Connect",
+  "categories": ["vehicles_transport.cars_evs"],
+  "codeowners": ["@bartolije"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/bartolije/ha-porscheconnect",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/bartolije/ha-porscheconnect/issues",
+  "loggers": ["pymyporscheconnect"],
+  "quality_scale": "gold",
+  "requirements": ["pymyporscheconnect==2.0.0"],
+  "version": "2.0.0"
+}

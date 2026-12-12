@@ -1,0 +1,462 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Device is already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Reconfiguration was successful",
+      "already_in_progress": "Configuration flow is already in progress"
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "password": "Password",
+          "email": "Email"
+        },
+        "data_description": {
+          "email": "The email of your My Porsche account.",
+          "password": "The password of your My Porsche account."
+        }
+      },
+      "captcha": {
+        "title": "Captcha verification",
+        "description": "{captcha_img}",
+        "data": {
+          "captcha_code": "Captcha code"
+        },
+        "data_description": {
+          "captcha_code": "The characters shown in the picture above."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the password",
+        "description": "Enter the new password of the Porsche account {email}.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "The new password of your My Porsche account."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Porsche no longer accepts the saved sign-in for {email}. Enter the password of this account.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "The password of your My Porsche account."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "flash_indicators": {
+        "name": "Flash indicators"
+      },
+      "honk_and_flash_indicators": {
+        "name": "Honk and flash indicators"
+      },
+      "get_current_overview": {
+        "name": "Get current vehicle information"
+      }
+    },
+    "binary_sensor": {
+      "parking_brake": {
+        "name": "Parking brake"
+      },
+      "parking_light": {
+        "name": "Parking light"
+      },
+      "privacy_mode": {
+        "name": "Privacy mode"
+      },
+      "doors_and_lids": {
+        "name": "Doors and lids"
+      },
+      "tire_pressure_status": {
+        "name": "Tire pressure status",
+        "state": {
+          "on": "Warning",
+          "off": "Ok"
+        }
+      },
+      "remote_access": {
+        "name": "Remote access"
+      },
+      "door_front_left": {
+        "name": "Door (front left)"
+      },
+      "door_front_right": {
+        "name": "Door (front right)"
+      },
+      "door_rear_left": {
+        "name": "Door (rear left)"
+      },
+      "door_rear_right": {
+        "name": "Door (rear right)"
+      },
+      "lid_front": {
+        "name": "Frunk"
+      },
+      "lid_rear": {
+        "name": "Trunk"
+      },
+      "window_front_left": {
+        "name": "Window (front left)"
+      },
+      "window_front_right": {
+        "name": "Window (front right)"
+      },
+      "window_rear_left": {
+        "name": "Window (rear left)"
+      },
+      "window_rear_right": {
+        "name": "Window (rear right)"
+      },
+      "sunroof": {
+        "name": "Sunroof"
+      },
+      "sunroof_rear": {
+        "name": "Rear sunroof"
+      },
+      "convertible_top": {
+        "name": "Convertible top"
+      },
+      "charge_flap_left": {
+        "name": "Charge flap (left)"
+      },
+      "charge_flap_right": {
+        "name": "Charge flap (right)"
+      },
+      "spoiler": {
+        "name": "Active spoiler"
+      },
+      "service_flap": {
+        "name": "Service flap"
+      },
+      "instrument_cluster_alerts": {
+        "name": "Instrument cluster alerts"
+      },
+      "theft_mode": {
+        "name": "Theft mode",
+        "state_attributes": {
+          "soc_phone_number": {
+            "name": "Security center phone number"
+          }
+        }
+      }
+    },
+    "image": {
+      "front_view": {
+        "name": "View from the front"
+      },
+      "side_view": {
+        "name": "View from the side"
+      },
+      "rear_view": {
+        "name": "View from the rear"
+      },
+      "rear_top_view": {
+        "name": "View diagonally from above"
+      },
+      "top_view": {
+        "name": "View from above"
+      }
+    },
+    "sensor": {
+      "charging_power": {
+        "name": "Charging power"
+      },
+      "max_charging_power": {
+        "name": "Maximum charging power"
+      },
+      "charging_type": {
+        "name": "Charging type",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "awc": "Wireless (AC)"
+        }
+      },
+      "charging_mode": {
+        "name": "Charging mode",
+        "state": {
+          "direct": "Direct charging",
+          "profile": "Charging profile",
+          "single_timer": "One-time timer",
+          "cyclic_timer": "Recurring timer",
+          "single_timer_profile": "One-time timer with profile",
+          "cyclic_timer_profile": "Recurring timer with profile",
+          "single_departure": "One-time departure",
+          "cyclic_departure": "Recurring departure",
+          "third_party_charging": "Third-party charging"
+        }
+      },
+      "charging_target": {
+        "name": "Charging target"
+      },
+      "charging_rate": {
+        "name": "Charging rate"
+      },
+      "charging_finished": {
+        "name": "Charging ends"
+      },
+      "remaining_range_electric": {
+        "name": "Remaining range electric"
+      },
+      "state_of_charge": {
+        "name": "State of charge"
+      },
+      "last_update": {
+        "name": "Last update from the car"
+      },
+      "mileage": {
+        "name": "Mileage"
+      },
+      "remaining_range": {
+        "name": "Remaining range"
+      },
+      "fuel_level": {
+        "name": "Fuel level"
+      },
+      "charging_status": {
+        "name": "Charging status",
+        "state": {
+          "charging": "Charging",
+          "charging_completed": "Charging completed",
+          "charging_error": "Charging error",
+          "charging_stopped": "Charging stopped",
+          "initialising": "Initialising charging",
+          "instant_charging": "Instant charging",
+          "not_charging": "Not charging",
+          "not_plugged": "Not connected",
+          "off": "Charging off",
+          "charging_paused": "Charging paused",
+          "charging_soc_reached": "Charge level reached",
+          "charging_soc_not_reachable": "Charge level not reachable",
+          "ready_to_charge": "Ready to charge",
+          "standby": "Standby"
+        }
+      },
+      "tire_pressure_front_left": {
+        "name": "Tire pressure deviation (front left)"
+      },
+      "tire_pressure_front_right": {
+        "name": "Tire pressure deviation (front right)"
+      },
+      "tire_pressure_rear_left": {
+        "name": "Tire pressure deviation (rear left)"
+      },
+      "tire_pressure_rear_right": {
+        "name": "Tire pressure deviation (rear right)"
+      },
+      "actual_tire_pressure_front_left": {
+        "name": "Tire pressure (front left)"
+      },
+      "actual_tire_pressure_front_right": {
+        "name": "Tire pressure (front right)"
+      },
+      "actual_tire_pressure_rear_left": {
+        "name": "Tire pressure (rear left)"
+      },
+      "actual_tire_pressure_rear_right": {
+        "name": "Tire pressure (rear right)"
+      },
+      "software_update_status": {
+        "name": "Software update status"
+      },
+      "fuel_reserve": {
+        "name": "Fuel reserve"
+      },
+      "main_service_distance": {
+        "name": "Distance to service"
+      },
+      "main_service_time": {
+        "name": "Time to service"
+      },
+      "oil_service_distance": {
+        "name": "Distance to oil service"
+      },
+      "oil_service_time": {
+        "name": "Time to oil service"
+      },
+      "intermediate_service_distance": {
+        "name": "Distance to intermediate service"
+      },
+      "intermediate_service_time": {
+        "name": "Time to intermediate service"
+      },
+      "connect_contract_end": {
+        "name": "Porsche Connect contract end"
+      },
+      "monthly_distance": {
+        "name": "Monthly report distance"
+      },
+      "monthly_driving_time": {
+        "name": "Monthly report driving time"
+      },
+      "monthly_trips": {
+        "name": "Monthly report trips"
+      },
+      "monthly_fuel_consumption": {
+        "name": "Monthly report fuel consumption"
+      },
+      "monthly_electric_consumption": {
+        "name": "Monthly report electric consumption"
+      },
+      "battery_energy_status": {
+        "name": "Battery energy status",
+        "state": {
+          "normal": "Normal",
+          "warning": "Warning",
+          "critical": "Critical"
+        }
+      },
+      "battery_temperature": {
+        "name": "Battery temperature"
+      },
+      "charging_session_energy": {
+        "name": "Energy charged in the last session"
+      },
+      "vts_mode": {
+        "name": "Anti-theft mode",
+        "state": {
+          "none": "Normal",
+          "garage": "Service",
+          "transport": "Transport",
+          "forced_disarm": "Disarmed"
+        },
+        "state_attributes": {
+          "ends_at": {
+            "name": "Ends at"
+          }
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "oil_level": {
+        "name": "Oil level"
+      }
+    },
+    "number": {
+      "target_soc": {
+        "name": "Target state of charge"
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Door lock"
+      }
+    },
+    "switch": {
+      "climatise": {
+        "name": "Remote climatisation"
+      },
+      "direct_charging": {
+        "name": "Direct charging"
+      }
+    }
+  },
+  "exceptions": {
+    "climatisation_not_supported": {
+      "message": "Remote climatisation is not supported by vehicle {vehicle}."
+    },
+    "climate_zone_not_supported": {
+      "message": "Climate zone {zone} is not available on vehicle {vehicle}. Remove this option from the service call."
+    },
+    "invalid_device_id": {
+      "message": "No device with id {device_id} is registered with Home Assistant."
+    },
+    "no_config_entry_for_device": {
+      "message": "Device {device_id} is not associated with a loaded Porsche Connect config entry."
+    },
+    "remote_service_failed": {
+      "message": "Remote service {service} failed for vehicle {vin}: {error}"
+    },
+    "lock_failed": {
+      "message": "Failed to lock vehicle {vin}: {error}"
+    },
+    "unlock_failed": {
+      "message": "Failed to unlock vehicle {vin}: {error}"
+    },
+    "pin_code_missing": {
+      "message": "A PIN code is required to unlock the vehicle. Configure a default code on the lock entity or pass it to the unlock action."
+    },
+    "auth_failed": {
+      "message": "Porsche refused the login: {error}"
+    },
+    "update_failed": {
+      "message": "Porsche did not answer the request: {error}"
+    },
+    "login_throttled": {
+      "message": "Porsche is limiting login attempts; trying again at the next refresh."
+    },
+    "update_timeout": {
+      "message": "Porsche took too long to answer."
+    },
+    "account_blocked": {
+      "message": "Porsche has blocked access for this account: {error}. Check the account in the My Porsche app, then reload the integration."
+    },
+    "pin_code_invalid": {
+      "message": "The PIN is the four-digit security PIN of the My Porsche app."
+    },
+    "legacy_entry_busy": {
+      "message": "Waiting for the old Porsche Connect entry {title} to finish loading"
+    }
+  },
+  "services": {
+    "climatisation_start": {
+      "name": "Start remote climatisation",
+      "description": "Starts remote climatisation of the passenger compartment with specified parameters",
+      "fields": {
+        "vehicle": {
+          "name": "Vehicle",
+          "description": "The vehicle to be climatised."
+        },
+        "temperature": {
+          "name": "Temperature",
+          "description": "Target temperature for climatisation (default 20 degrees C)"
+        },
+        "front_left": {
+          "name": "Seat heating front left",
+          "description": "If front left seat heater should be activated (default: as currently selected in the car)"
+        },
+        "front_right": {
+          "name": "Seat heating front right",
+          "description": "If front right seat heater should be activated (default: as currently selected in the car)"
+        },
+        "rear_left": {
+          "name": "Seat heating rear left",
+          "description": "If rear left seat heater should be activated (default: as currently selected in the car)"
+        },
+        "rear_right": {
+          "name": "Seat heating rear right",
+          "description": "If rear right seat heater should be activated (default: as currently selected in the car)"
+        }
+      }
+    },
+    "climatisation_stop": {
+      "name": "Stop climatisation",
+      "description": "Stop the remote climatisation that was previously started on a Porsche Connect vehicle.",
+      "fields": {
+        "vehicle": {
+          "name": "Vehicle",
+          "description": "The Porsche Connect vehicle to stop climatising."
+        }
+      }
+    }
+  },
+  "issues": {
+    "connect_inactive": {
+      "title": "No active Porsche Connect contract for {vehicle}",
+      "description": "Porsche reports no active Porsche Connect contract for {vehicle}, so some of its data may be missing or out of date. Renew the contract in the My Porsche app or on the Porsche Connect Store; the entities come back by themselves once it is active again."
+    }
+  }
+}

@@ -1,16 +1,16 @@
 # Upgrading to 2.0
 
-Version 2.0 (planned late January 2027) moves My Porsche Connect from the
+Version 2.0 moves My Porsche Connect from the
 `porscheconnect` domain and folder, shared with the
 [original integration](https://github.com/CJNE/ha-porscheconnect), to its own:
 `myporscheconnect`. The two can then be installed side by side.
 
 2.0 brings no new feature: only this move. Your car, entities and history stay.
 
-## Before 2.0: update to 1.3
+## From 1.3, it is automatic
 
-1.3 is the version that hands your setup over to 2.0. Update to it now, the
-usual way, and restart Home Assistant. Nothing visible changes.
+1.3 is the version that hands your setup over to 2.0: from 1.3, the update is
+all there is to do. From an older version, one more step, below.
 
 ## How the update goes
 

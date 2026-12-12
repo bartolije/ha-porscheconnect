@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.const import DOMAIN
 
 
 async def test_last_update_sensor_reports_when_the_car_sent_data(

@@ -21,11 +21,9 @@ nothing to configure by hand. Available in eight languages.
 
 [![Open this repository in HACS][hacs-repo-badge]][hacs-repo]
 
-> **Version 2.0 is coming in late January 2027.** It moves to its own domain,
-> `myporscheconnect`, so that it can sit next to the original integration.
-> Update to 1.3 now: your entities and history will then move over by
-> themselves. How to update: [Upgrading to 2.0](docs/upgrading-to-2.0.md);
-> what comes next: the [roadmap](ROADMAP.md).
+> **Coming from 1.x?** Since 2.0 the integration has its own domain,
+> `myporscheconnect`, and sits next to the original one. Your entities and
+> history move over: see [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
 ## What you can do
 
@@ -54,7 +52,7 @@ nothing to configure by hand. Available in eight languages.
   captcha or a new password, Home Assistant simply asks you.
 - **Built to Home Assistant's highest standards.** The integration follows the
   official [quality scale](https://contributors.home-assistant.io/core/quality-scale/)
-  rule by rule ([how each rule is met](custom_components/porscheconnect/quality_scale.yaml)),
+  rule by rule ([how each rule is met](custom_components/myporscheconnect/quality_scale.yaml)),
   with more than 150 automated tests, and it is checked on a real car. Home Assistant does
   not review custom integrations: this is the maintainer's own assessment, open
   for anyone to check.
@@ -101,17 +99,16 @@ supported.
    **My Porsche Connect** and sign in.
 
 The **Porsche Connect** entry of the default HACS store is the original
-integration. Both use the same folder, so keep only one. If you switch from it,
-your entities keep their names and history.
+integration. Since 2.0 the two have their own folders and can be installed side
+by side. To switch from it, delete its entry first: the new entities then take
+the names it frees, and their history with them.
 
-<details>
-<summary>Manual installation</summary>
+### Upgrading from 1.x
 
-Copy the `custom_components/porscheconnect/` folder of this repository into the
-`custom_components/` folder next to your `configuration.yaml`, restart Home
-Assistant, then add the integration as in step 3.
-
-</details>
+2.0 moved from the `porscheconnect` folder and domain to `myporscheconnect`. With
+HACS, update and restart: your entities, devices and history move over by
+themselves. Other cases (older 1.x, folder copy, Marketplace):
+[Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
 ## Configuration
 
@@ -134,406 +131,16 @@ never changes: to use another account, add it as a new entry.
 
 There are no other settings.
 
-## What you get
-
-Your car appears as one device. Home Assistant only creates what your car
-actually reports, so a petrol car has no charging entities.
-
-| For                | Entities                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| Range and energy   | Range, fuel level, battery level, electric range, mileage                                        |
-| Charging           | Status, power, maximum power, type, mode, end time, charge target, direct charging               |
-| Doors and security | Lock, each door, window and lid, sunroof, convertible top, parking brake and lights              |
-| Comfort            | Climatisation with a target temperature, outdoor temperature                                     |
-| Position           | The car on your map (not created while privacy mode is on in the car)                            |
-| Tires and service  | Tire pressure status, pressure and deviation per tire, service, oil change, dashboard alerts     |
-| Trips              | Distance, driving time, trips and consumption of the month                                       |
-| Pictures           | Five views of your own car, in its colour                                                        |
-| Buttons            | Flash the indicators, honk and flash, ask the car for fresh data                                 |
-
-Some entities are disabled by default to keep the device page readable. Enable
-them from the device page if you want them.
-
-<details>
-<summary>Every entity, what it shows and on which cars</summary>
-
-**Sensors**
-
-| Entity | What it shows | Available on |
-| ------ | ------------- | ------------ |
-| Mileage | Total distance driven | Every car |
-| Remaining range | Range left on fuel | Petrol and plug-in hybrid |
-| Fuel level | Fuel left, in percent | Petrol and plug-in hybrid |
-| Fuel reserve ² | Reserve level reported by the car, in percent | Cars that report it |
-| State of charge | Battery level, in percent | Electric and plug-in hybrid |
-| Remaining range electric | Range left on the battery | Electric and plug-in hybrid |
-| Charging status | Charging, completed, not plugged, error… | Electric and plug-in hybrid |
-| Charging power | Power the car charges with, in kW (0 once it reports it isn't charging) | Electric and plug-in hybrid |
-| Maximum charging power ³ | Highest power available for the current charge, in kW | Electric and plug-in hybrid |
-| Charging type ³ | AC, DC or wireless | Electric and plug-in hybrid |
-| Charging mode ³ | Direct charging, timer, departure or charging profile | Electric and plug-in hybrid |
-| Charging rate ² | Range gained per hour of charging (unknown on cars that don't report it) | Electric and plug-in hybrid |
-| Charging ends | Time the charge is expected to end | Electric and plug-in hybrid |
-| Charging target | Battery level the charge stops at | Cars with a charging target setting |
-| Energy charged in the last session ¹ | Energy of the last charge, in kWh | Cars that report it |
-| Battery energy status ¹ | Normal, warning or critical | Cars that report it |
-| Battery temperature ¹ | Temperature of the battery | Cars that report it |
-| Outdoor temperature ³ | Temperature outside the car (unknown when the car sends an impossible value) | Cars that report it |
-| Oil level ³ | Engine oil level, in percent | Cars that report it |
-| Distance to service, Time to service | When the next service is due | Cars that report it |
-| Distance and time to oil service ² | When the next oil change is due | Cars that report it |
-| Distance and time to intermediate service ² | When the intermediate service is due | Cars that report it |
-| Tire pressure deviation (per tire) ² | Difference to the recommended pressure, in bar | Cars with tire pressure monitoring |
-| Tire pressure (per tire) ³ | Pressure of each tire, in bar | Cars that report it |
-| Monthly report distance, driving time, trips ¹ | Totals of the current month | Cars that report it |
-| Monthly report fuel and electric consumption ¹ | Average consumption of the month | Cars that report it |
-| Porsche Connect contract end | Date the subscription ends | Cars that report it |
-| Anti-theft mode | Service, transport or disarmed mode of the Vehicle Tracking System, with its end time | Cars with the Vehicle Tracking System |
-| Last update from the car | When the car last sent its data | Cars that report it |
-| Software update status ³ | State of the over-the-air update, as the car reports it | Cars that report it |
-
-A sensor read from one measurement has a `last_modified` attribute: when the
-car measured the value. Without mobile reception the car sends nothing, and
-Porsche keeps serving the last values it received. The charging status also
-gives why a charge pauses or fails (`pause_reason`, `error_reason`).
-
-**Binary sensors**
-
-| Entity | What it shows | Available on |
-| ------ | ------------- | ------------ |
-| Doors and lids | On when any door, window or lid is open | Every car |
-| Door, Window (each one), Frunk, Trunk | Open or closed | Cars that report that part |
-| Sunroof, Rear sunroof, Convertible top | Open or closed | Cars that have one |
-| Charge flap (left, right) | Open or closed | Cars that have one |
-| Active spoiler ², Service flap ² | Open or closed | Cars that have one |
-| Parking brake | On when the parking brake is set | Cars that report it |
-| Parking light | On when the parking light is on | Cars that report it |
-| Tire pressure status | A problem with the pressure of a tire | Cars with tire pressure monitoring |
-| Instrument cluster alerts ¹ | A warning on the dashboard (oil level, tire pressure) | Cars that report it |
-| Privacy mode | On when the driver enabled privacy in the car | Every car |
-| Theft mode | On when the car is reported stolen and followed by the security center, whose phone number is an attribute | Cars with the Vehicle Tracking System |
-| Remote access ² | Whether remote commands are allowed | Cars that report it |
-
-**Controls**
-
-| Entity | What it does | Available on |
-| ------ | ------------ | ------------ |
-| Door lock (`lock`) | Locks and unlocks the car; unlocking needs your PIN | Every car |
-| The car itself (`climate`) | Starts and stops the climatisation, with a target temperature; the seats selected in the car and the reason of a climatisation error (`low_hv_battery`…) are attributes | Electric and plug-in hybrid with remote services |
-| Remote climatisation ² (`switch`) | Same command as the climate entity, without a temperature | Electric and plug-in hybrid with remote services |
-| Direct charging (`switch`) | Charges now, ignoring the timers | Cars with direct charging |
-| Target state of charge (`number`) | Sets the level the charge stops at, 25 to 100 % | Cars with a charging target setting and remote services |
-| Flash indicators (`button`) | Flashes the indicators | Cars with remote services |
-| Honk and flash indicators (`button`) | Sounds the horn and flashes | Cars with remote services |
-| Get current vehicle information (`button`) | Asks the car for fresh data | Cars with remote services |
-
-**Position and pictures**
-
-| Entity | What it shows | Available on |
-| ------ | ------------- | ------------ |
-| The car itself (`device_tracker`) | The car on the map, with its heading | Every car, unless privacy mode is on |
-| View from the side | A picture of your car | Every car |
-| View from the front, the rear, above, diagonally from above ² | Other pictures of your car | Every car |
-
-¹ Built from the data of the My Porsche app and not yet seen on a car. If your
-car shows one of them, please compare it with the app and open an issue with the
-diagnostics attached (device page → ⋮ → Download diagnostics).
-
-² Disabled by default. Enable it from the device page.
-
-³ Built from the data an owner shared and not yet tested in Home Assistant. If
-your car shows one of them, please compare it with the app and open an issue
-with the diagnostics attached.
-
-</details>
-
-## Actions
-
-### `porscheconnect.climatisation_start`
-
-Starts the climatisation, with an optional temperature and seat heating.
-
-| Name          | Required | Default | Notes                                           |
-| ------------- | -------- | ------- | ----------------------------------------------- |
-| `vehicle`     | yes      |         | The Porsche device.                             |
-| `temperature` | no       | 20 °C   | 15 to 30 °C, in steps of 0.5.                   |
-| `front_left`  | no       | car's   | Heat the front left seat, if the car has it.    |
-| `front_right` | no       | car's   | Heat the front right seat, if the car has it.   |
-| `rear_left`   | no       | car's   | Heat the rear left seat, if the car has it.     |
-| `rear_right`  | no       | car's   | Heat the rear right seat, if the car has it.    |
-
-```yaml
-action: porscheconnect.climatisation_start
-data:
-  vehicle: 1a2b3c4d5e6f7890abcdef1234567890   # device id of the Porsche
-  temperature: 21
-  front_left: true
-```
-
-A seat left out keeps the choice saved in the car, which the car also uses
-when it climatises on its own (on unlocking, before a departure): the climate
-entity and the switch send that choice too, so starting from Home Assistant
-never clears it.
-
-Asking for a seat the car does not have, or for a car without remote
-climatisation, fails with a clear error instead of doing nothing.
-
-### `porscheconnect.climatisation_stop`
-
-Stops the climatisation. Its only parameter is `vehicle`.
-
-```yaml
-action: porscheconnect.climatisation_stop
-data:
-  vehicle: 1a2b3c4d5e6f7890abcdef1234567890
-```
-
-## Examples
-
-A dashboard card and four automations: a warm cabin on cold mornings, a warning
-when a door stays open, a charging log and a message when the car gets home. Replace `taycan` with the name of your car.
-
-<details>
-<summary>Show the examples</summary>
-
-### Lovelace dashboard snippet
-
-```yaml
-type: entities
-title: Taycan
-entities:
-  - entity: sensor.taycan_state_of_charge
-  - entity: sensor.taycan_remaining_range_electric
-  - entity: sensor.taycan_charging_status
-  - entity: sensor.taycan_charging_power
-  - entity: binary_sensor.taycan_doors_and_lids
-  - entity: binary_sensor.taycan_tire_pressure_status
-  - entity: lock.taycan_door_lock
-  - entity: climate.taycan
-  - entity: number.taycan_target_state_of_charge
-  - entity: button.taycan_flash_indicators
-```
-
-### Pre-heat the cabin at 7 am on cold mornings
-
-```yaml
-alias: Porsche pre-heat on cold mornings
-triggers:
-  - trigger: time
-    at: "07:00:00"
-conditions:
-  - condition: numeric_state
-    entity_id: sensor.openweathermap_temperature
-    below: 5
-actions:
-  - action: porscheconnect.climatisation_start
-    data:
-      vehicle: 1a2b3c4d5e6f7890abcdef1234567890
-      temperature: 22
-      front_left: true
-      front_right: true
-mode: single
-```
-
-### Alert if doors are open more than five minutes after parking
-
-```yaml
-alias: Porsche door-open alert
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.taycan_doors_and_lids
-    to: "on"
-    for: "00:05:00"
-actions:
-  - action: notify.mobile_app_my_phone
-    data:
-      title: Porsche
-      message: A door or lid has been open for five minutes.
-mode: single
-```
-
-### Log charging sessions to a logbook
-
-```yaml
-alias: Log Porsche charging start
-triggers:
-  - trigger: state
-    entity_id: sensor.taycan_charging_status
-    to: charging
-actions:
-  - action: logbook.log
-    data:
-      name: Taycan
-      message: "Charging started at {{ states('sensor.taycan_state_of_charge') }} %"
-      entity_id: sensor.taycan_state_of_charge
-mode: single
-```
-
-### Geofence: ping me when the car gets home
-
-```yaml
-alias: Porsche arrived home
-triggers:
-  - trigger: state
-    entity_id: device_tracker.taycan
-    to: home
-actions:
-  - action: notify.mobile_app_my_phone
-    data:
-      title: Porsche
-      message: The Taycan just arrived home.
-mode: single
-```
-
-</details>
-
-## How data is updated
-
-Home Assistant asks Porsche for the state of your car **every 32 minutes**.
-Porsche limits how often it can be asked, so there is no setting to go faster.
-
-- Need it now? Press **Get current vehicle information** on the device page: it
-  asks the car itself for fresh data.
-- After a command (lock, climatisation, charging), the entities are refreshed
-  right away.
-- A car added to your account appears at the next update. A car that left it is
-  removed after two updates without it, about an hour.
-- Pictures are fetched when the integration starts, then once a day until
-  Porsche has some for your car.
-
-## Troubleshooting
-
-<details>
-<summary>"Invalid authentication" when signing in</summary>
-
-**What you see.** The form comes back with *Invalid authentication*.
-
-**Why.** Porsche refused the email or the password, or the account uses
-two-factor authentication, which cannot sign in from Home Assistant.
-
-**What to do.** Check that the same email and password work in the My Porsche
-app, then try again.
-
-</details>
-
-<details>
-<summary>"Failed to connect" or "Unexpected error" when signing in</summary>
-
-**What you see.** The form comes back with *Failed to connect* or *Unexpected
-error*.
-
-**Why.** Porsche did not answer, or answered something the integration does not
-understand. Porsche also limits the number of sign-ins.
-
-**What to do.** Wait a few minutes and try again. If it lasts, open an issue
-with the log: *Unexpected error* writes the details there.
-
-</details>
-
-<details>
-<summary>A captcha is asked, again and again</summary>
-
-**What you see.** A picture to copy when signing in, sometimes several times.
-
-**Why.** Porsche asks for it after several sign-ins, and each picture can be
-used once.
-
-**What to do.** Copy the characters and submit. If the form comes back, enter
-your password again: a new picture follows.
-
-</details>
-
-<details>
-<summary>The car is there but most entities are missing</summary>
-
-**What you see.** The device exists with only a few entities.
-
-**Why.** The car is not paired in its PCM, or its Porsche Connect contract is
-not active. In the second case Home Assistant says so under **Settings →
-Repairs**.
-
-**What to do.** Pair the car with the code shown in the My Porsche app, or
-renew the contract. For a pairing, reload the integration afterwards; after a
-renewal, the entities come back by themselves.
-
-</details>
-
-<details>
-<summary>A car is missing, or disappeared</summary>
-
-**What you see.** A car of yours has no device, or its device is gone.
-
-**Why.** The model has no Porsche Connect, or the car is no longer on your My
-Porsche account. A car that left the account is removed after about an hour.
-
-**What to do.** Check the car in the My Porsche app. Once it is on the account
-again, it comes back at the next update.
-
-</details>
-
-<details>
-<summary>Home Assistant asks me to sign in again</summary>
-
-**What you see.** A notification asking for the password of the account.
-
-**Why.** Porsche ended the session, or the password changed.
-
-**What to do.** Enter your password, and the captcha if one is shown.
-
-</details>
-
-<details>
-<summary>The integration does not start: access blocked</summary>
-
-**What you see.** The entry is in error with *Porsche has blocked access for
-this account*.
-
-**Why.** The account is locked, or mobile access is disabled for it.
-
-**What to do.** Sign in to the My Porsche app to lift it, then reload the
-integration.
-
-</details>
-
-<details>
-<summary>Lock works, unlock does not</summary>
-
-**What you see.** Unlocking fails, or says the PIN is missing or invalid.
-
-**Why.** Unlocking needs the 4-digit security PIN of the Porsche app.
-
-**What to do.** Set it as the *default code* in the options of the lock entity.
-
-</details>
-
-### Reporting a problem
-
-Download the diagnostics from the device page (⋮ → Download diagnostics): your
-email, password, position and the name of your car are removed, and the VIN is
-masked. For more detail, enable debug logs:
-
-```yaml
-logger:
-  logs:
-    custom_components.porscheconnect: debug
-    pyporscheconnectapi: debug
-```
-
-The log never holds your password, a token or your PIN. It does name your VIN:
-remove it before posting.
-
-## Known limitations
-
-- An active Porsche Connect subscription is required, and the car must be paired
-  in its PCM.
-- Porsche Car Connect, the older service, is not supported.
-- Porsche accounts with two-factor authentication cannot sign in.
-- Data is at most 32 minutes old: Porsche sends nothing by itself.
-- On some model years, Porsche does not keep a charge target set from outside
-  its own app.
-- A captcha may be asked at sign-in, more often after several attempts.
-- Entities are created from what the car reports when it is first seen. If it
-  starts reporting something new later, reload the integration.
+## Documentation
+
+- [Entities](docs/entities.md): everything you get, by platform and by car.
+- [Actions and examples](docs/actions-and-examples.md): climatisation actions,
+  dashboard card and automations to copy.
+- [How it works](docs/how-it-works.md): how and when your car's data is
+  updated.
+- [Troubleshooting](docs/troubleshooting.md): sign-in, captcha, diagnostics,
+  debug logs, known limitations, reporting a problem.
+- [Upgrading to 2.0](docs/upgrading-to-2.0.md) and the [roadmap](ROADMAP.md).
 
 ## Removal
 
@@ -549,7 +156,7 @@ remove it before posting.
 This integration started as a fork of [CJNE/ha-porscheconnect](https://github.com/CJNE/ha-porscheconnect)
 by [Johan Isacsson](https://github.com/CJNE) and its contributors, maintained by
 [bartolije](https://github.com/bartolije), with its own version of the library,
-[pyporscheconnectapi-bartolije](https://github.com/bartolije/pyporscheconnectapi).
+[pymyporscheconnect](https://github.com/bartolije/pyporscheconnectapi).
 Fixes that also apply to the original project are sent back to it.
 
 What comes next is in the [roadmap](ROADMAP.md). Bug reports and ideas are

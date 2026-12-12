@@ -25,4 +25,4 @@ fail_under = 95
 python_version = "3.14"
 strict = true
 warn_unreachable = true
-files = ["custom_components/porscheconnect"]
+files = ["custom_components/myporscheconnect"]

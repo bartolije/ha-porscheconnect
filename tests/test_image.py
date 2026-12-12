@@ -5,10 +5,10 @@ from __future__ import annotations
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pyporscheconnectapi.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.const import DOMAIN
 
 
 async def test_image_follows_coordinator_updates(
