@@ -21,10 +21,9 @@ nothing to configure by hand. Available in eight languages.
 
 [![Open this repository in HACS][hacs-repo-badge]][hacs-repo]
 
-> **Version 2.0 is coming in late January 2027.** It moves to its own domain,
-> `myporscheconnect`, so that it can sit next to the original integration.
-> Update to 1.3 now: your entities and history will then move over by
-> themselves. Details in the [roadmap](ROADMAP.md).
+> **Coming from 1.x?** Since 2.0 the integration has its own domain,
+> `myporscheconnect`, and sits next to the original one. Your entities and
+> history move over: see [Upgrading from 1.x](#upgrading-from-1x).
 
 ## What you can do
 
