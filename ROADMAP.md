@@ -52,15 +52,12 @@ Progress:
 - [ ] 2.0.0 released, by 25 January 2027.
 - [ ] Request to be listed in the default HACS store.
 
-## 2.1.0: departures and direct charging
+## 2.1.0: departures, direct charging and climate zones
 
-The first steps towards charging on solar surplus (#47).
+From charging on solar surplus (#47) to control from Home Assistant.
 
 - [ ] Departures shown in Home Assistant, read-only (#52).
 - [ ] Direct charging available only when the car accepts it (#53).
-
-## 2.2.0: control from Home Assistant
-
 - [ ] Departures changed from Home Assistant, tested on a real car first (#54).
 - [ ] Climate zones as preferences set in Home Assistant (#55).
 
