@@ -24,7 +24,8 @@ nothing to configure by hand. Available in eight languages.
 > **Version 2.0 is coming in late January 2027.** It moves to its own domain,
 > `myporscheconnect`, so that it can sit next to the original integration.
 > Update to 1.3 now: your entities and history will then move over by
-> themselves. Details in the [roadmap](ROADMAP.md).
+> themselves. How to update: [Upgrading to 2.0](docs/upgrading-to-2.0.md);
+> what comes next: the [roadmap](ROADMAP.md).
 
 ## What you can do
 
