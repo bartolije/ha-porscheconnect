@@ -21,6 +21,11 @@ nothing to configure by hand. Available in eight languages.
 
 [![Open this repository in HACS][hacs-repo-badge]][hacs-repo]
 
+> **Version 2.0 is coming in late January 2027.** It moves to its own domain,
+> `myporscheconnect`, so that it can sit next to the original integration.
+> Update to 1.3 now: your entities and history will then move over by
+> themselves. Details in the [roadmap](ROADMAP.md).
+
 ## What you can do
 
 - **Check on your car without opening the app.** Range, fuel or battery level,
@@ -540,14 +545,14 @@ remove it before posting.
 
 ## Credits and contributing
 
-This is a fork of [CJNE/ha-porscheconnect](https://github.com/CJNE/ha-porscheconnect)
+This integration started as a fork of [CJNE/ha-porscheconnect](https://github.com/CJNE/ha-porscheconnect)
 by [Johan Isacsson](https://github.com/CJNE) and its contributors, maintained by
 [bartolije](https://github.com/bartolije), with its own version of the library,
 [pyporscheconnectapi-bartolije](https://github.com/bartolije/pyporscheconnectapi).
 Fixes that also apply to the original project are sent back to it.
 
-Bug reports and ideas are welcome in the
-[issue tracker](https://github.com/bartolije/ha-porscheconnect/issues). To
+What comes next is in the [roadmap](ROADMAP.md). Bug reports and ideas are
+welcome in the [issue tracker](https://github.com/bartolije/ha-porscheconnect/issues). To
 contribute code, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 This project is not affiliated with Porsche.
