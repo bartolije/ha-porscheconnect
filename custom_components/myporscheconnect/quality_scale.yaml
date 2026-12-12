@@ -53,7 +53,7 @@ rules:
   docs-actions:
     status: done
     comment: |
-      README "Actions": both actions, each field, its default and an example.
+      docs/actions-and-examples.md "Actions": both actions, each field, its default and an example.
   docs-conditions:
     status: exempt
     comment: |
@@ -192,15 +192,15 @@ rules:
   docs-data-update:
     status: done
     comment: |
-      README "How data is updated".
+      docs/how-it-works.md "How data is updated".
   docs-examples:
     status: done
     comment: |
-      README "Examples": a dashboard card and automations.
+      docs/actions-and-examples.md "Examples": a dashboard card and automations.
   docs-known-limitations:
     status: done
     comment: |
-      README "Known limitations".
+      docs/troubleshooting.md "Known limitations".
   docs-supported-devices:
     status: done
     comment: |
@@ -208,12 +208,12 @@ rules:
   docs-supported-functions:
     status: done
     comment: |
-      README "What you get": every entity by platform, under the name shown in
+      docs/entities.md "What you get": every entity by platform, under the name shown in
       Home Assistant, with what it does and on which cars.
   docs-troubleshooting:
     status: done
     comment: |
-      README "Troubleshooting": one block per problem, with what you see, why
+      docs/troubleshooting.md "Troubleshooting": one block per problem, with what you see, why
       and what to do, including the errors of the setup form.
   docs-use-cases:
     status: done
