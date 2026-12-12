@@ -23,7 +23,7 @@ nothing to configure by hand. Available in eight languages.
 
 > **Coming from 1.x?** Since 2.0 the integration has its own domain,
 > `myporscheconnect`, and sits next to the original one. Your entities and
-> history move over: see [Upgrading from 1.x](#upgrading-from-1x).
+> history move over: see [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
 ## What you can do
 

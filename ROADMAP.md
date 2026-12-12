@@ -21,49 +21,51 @@ The current version. **Update to it before 2.0**: it prepares the move.
 be listed in the default HACS store. 2.0 only does this move, with no new
 feature, so that any problem after the update has an obvious cause.
 
-How the update goes:
-
-- **From 1.3 with HACS:** update and restart. Your entry, entities, devices and
-  their history move over by themselves, without signing in again.
-- **From an older version:** after the update and the restart, add
-  **My Porsche Connect** and sign in; the old entry moves over the same way.
-- **Manual installation:** copy the new folder next to the old one and restart.
-- **Home Assistant Marketplace:** it refuses an update that changes the domain:
-  delete the entry, uninstall, install again and add the integration. Entity
-  names and history stay.
-- Automations calling `porscheconnect.climatisation_start` or
-  `porscheconnect.climatisation_stop` keep working; new ones should use
-  `myporscheconnect.`.
-
-Progress:
+How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
 - [x] Integration moved to the new domain, with the take-over of the old entry
   (#51).
-- [x] Library published under its own name, `pymyporscheconnect`, so it installs
-  next to the original library
-  ([library #41](https://github.com/bartolije/pyporscheconnectapi/pull/41)).
+- [x] Library 2.0.0 released under its own name, `pymyporscheconnect`, so it
+  installs next to the original library.
 - [x] End-to-end test: entity IDs, history, devices and names kept, from 1.3.0
   and from an older version.
-- [x] Repository detached from the original project's fork network.
+- [x] Repositories detached from the original project's fork network.
 - [ ] Most installations on 1.3 (Home Assistant analytics; target 80 %), checked
   on 4 January 2027.
 - [ ] 2.0.0b1 pre-release for testers, mid-January.
-- [ ] Library 2.0.0 released.
+- [ ] Tested on a real installation.
 - [ ] 2.0.0 released, by 25 January 2027.
-- [ ] Request to be listed in the default HACS store.
+- [ ] Documentation split into pages: entities, actions and examples,
+  troubleshooting, how it works (released with 2.0).
+- [ ] Request to be listed in the default HACS store, February.
 
-## 2.1.0: departures, direct charging and climate zones
+## 2.1.0: departures, direct charging and climate zones, target March 2027
 
-From charging on solar surplus (#47) to control from Home Assistant.
+From charging on solar surplus (#47) to control from Home Assistant, in this
+order. Changing anything on the car is tested on a real car first.
 
 - [ ] Departures shown in Home Assistant, read-only (#52).
 - [ ] Direct charging available only when the car accepts it (#53).
-- [ ] Departures changed from Home Assistant, tested on a real car first (#54).
+- [ ] Departures changed from Home Assistant (#54).
 - [ ] Climate zones as preferences set in Home Assistant (#55).
 
-## Later
+## Ideas, not planned yet
 
-- Remove the old `porscheconnect.` action names (3.0, once nobody runs 1.x).
+Each has its issue: follow it to know when it moves.
+
+- Car picture as its marker on the map (#58): a first version works.
+- Take over an entry of the original integration (#59).
+- Climatisation temperature range from the car's capabilities (#60): to follow.
+- Rear top view picture refused by Porsche (#61): removed if still refused.
+- Cayenne: contract end, pressure differences and fuel reserve empty (#62):
+  waiting for diagnostics.
+- Seat ventilation (#63): waiting for warm-weather tests and data.
+- Create and delete departures (#64): after #54 is tested.
+
+## 3.0: mid-2027 at the earliest
+
+- Remove the old `porscheconnect.` action names and the take-over of 1.x
+  entries, once nobody runs 1.x.
 
 Ideas and requests are welcome in the
 [issue tracker](https://github.com/bartolije/ha-porscheconnect/issues).
