@@ -201,3 +201,83 @@ async def test_old_action_names_work_and_are_described(
     descriptions = await async_get_all_descriptions(hass)
     assert "temperature" in descriptions[LEGACY_DOMAIN]["climatisation_start"]["fields"]
     assert "Failed to load services.yaml" not in caplog.text
+
+
+async def test_old_entry_still_loading_retries_later(hass: HomeAssistant) -> None:
+    """The old entry is mid-setup: retry rather than move half of it."""
+    from homeassistant.config_entries import OperationNotAllowed
+    from homeassistant.exceptions import ConfigEntryNotReady
+
+    old = _legacy_entry(hass)
+    new = _new_entry(hass)
+    with (
+        _legacy_integration(),
+        patch.object(
+            hass.config_entries,
+            "async_unload",
+            AsyncMock(side_effect=OperationNotAllowed),
+        ),
+        pytest.raises(ConfigEntryNotReady),
+    ):
+        await _async_adopt_legacy_entry(hass, new)
+    assert hass.config_entries.async_get_entry(old.entry_id) is not None
+
+
+async def test_entities_and_device_already_in_the_new_domain_win(
+    hass: HomeAssistant,
+) -> None:
+    """2.0 already created them (e.g. set up before the old folder came back)."""
+    old = _legacy_entry(hass)
+    new = _new_entry(hass)
+    device_registry = dr.async_get(hass)
+    entity_registry = er.async_get(hass)
+    old_device = device_registry.async_get_or_create(
+        config_entry_id=old.entry_id, identifiers={(LEGACY_DOMAIN, VIN)}
+    )
+    new_device = device_registry.async_get_or_create(
+        config_entry_id=new.entry_id, identifiers={(DOMAIN, VIN)}
+    )
+    old_entity = entity_registry.async_get_or_create(
+        "sensor", LEGACY_DOMAIN, f"{VIN}-mileage", config_entry=old
+    )
+    new_entity = entity_registry.async_get_or_create(
+        "sensor", DOMAIN, f"{VIN}-mileage", config_entry=new
+    )
+    with (
+        _legacy_integration(),
+        patch("custom_components.myporscheconnect.shutil.rmtree"),
+    ):
+        await _async_adopt_legacy_entry(hass, new)
+    assert entity_registry.async_get(old_entity.entity_id) is None
+    assert entity_registry.async_get(new_entity.entity_id) is not None
+    assert device_registry.async_get(old_device.id) is None
+    assert device_registry.async_get(new_device.id) is not None
+
+
+async def test_taken_over_entry_registers_the_old_action_names(
+    hass: HomeAssistant,
+    mock_connection_cls,
+    mock_account_cls,
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=EMAIL,
+        version=2,
+        minor_version=2,
+        data=DATA | {CONF_LEGACY: True},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.services.has_service(LEGACY_DOMAIN, "climatisation_start")
+
+
+async def test_old_action_names_left_to_whoever_has_them(hass: HomeAssistant) -> None:
+    """Another integration (the upstream one) already registered them."""
+
+    async def theirs(call) -> None:
+        """Stand-in for the other integration's action."""
+
+    hass.services.async_register(LEGACY_DOMAIN, "climatisation_start", theirs)
+    await services.async_setup_legacy_services(hass)
+    assert not hass.services.has_service(LEGACY_DOMAIN, "climatisation_stop")
