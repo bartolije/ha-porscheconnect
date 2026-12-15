@@ -44,10 +44,19 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
 From charging on solar surplus (#47) to control from Home Assistant, in this
 order. Changing anything on the car is tested on a real car first.
 
-- [ ] Departures shown in Home Assistant, read-only (#52).
-- [ ] Direct charging available only when the car accepts it (#53).
+- [ ] Departures shown in Home Assistant, read-only (#52): next enabled
+  departure, then each departure with its charging option, window, repeat,
+  climatisation and location.
+- [ ] Direct charging available only when the car accepts it (#53), with the
+  reason charging is paused, and a second refresh 2 to 3 minutes after start:
+  the car can take over 2 minutes to really start charging.
 - [ ] Departures changed from Home Assistant (#54).
 - [ ] Climate zones as preferences set in Home Assistant (#55).
+- [ ] Climatisation temperature range from the car's capabilities (#60), and
+  no second start when the temperature changes during climatisation: the car
+  ignores it, as in the My Porsche app.
+- [ ] Outdoor temperature: last valid value and its time as attributes while
+  the car reports none (#47).
 
 ## Ideas, not planned yet
 
@@ -55,10 +64,10 @@ Each has its issue: follow it to know when it moves.
 
 - Car picture as its marker on the map (#58): a first version works.
 - Take over an entry of the original integration (#59).
-- Climatisation temperature range from the car's capabilities (#60): to follow.
-- Rear top view picture refused by Porsche (#61): removed if still refused.
+- Rear top view picture refused by Porsche (#61): removed if still refused;
+  being checked on a Panamera.
 - Cayenne: contract end, pressure differences and fuel reserve empty (#62):
-  waiting for diagnostics.
+  waiting for diagnostics. The contract end is missing on a Panamera too.
 - Seat ventilation (#63): waiting for warm-weather tests and data.
 - Create and delete departures (#64): after #54 is tested.
 
