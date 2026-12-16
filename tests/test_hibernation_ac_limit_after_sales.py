@@ -1,4 +1,4 @@
-"""Hibernation mode, AC charging current limit, recalls and service appointments (2.1.0)."""
+"""Hibernation mode, AC charging current limit, recalls and service appointments."""
 
 from __future__ import annotations
 
