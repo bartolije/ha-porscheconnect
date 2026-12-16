@@ -12,8 +12,8 @@ from types import SimpleNamespace
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
-from custom_components.porscheconnect.sensor import _charging_rate, _outdoor_temperature
+from custom_components.myporscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.sensor import _charging_rate, _outdoor_temperature
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:

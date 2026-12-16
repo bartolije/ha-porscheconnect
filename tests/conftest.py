@@ -10,7 +10,7 @@ import pytest
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.const import DOMAIN
 
 TEST_EMAIL = "tester@example.com"
 TEST_PASSWORD = "hunter2"
@@ -33,7 +33,7 @@ def mock_config_entry() -> MockConfigEntry:
 
 
 def _make_vehicle() -> SimpleNamespace:
-    """Build a minimal stand-in for `pyporscheconnectapi.vehicle.PorscheVehicle`.
+    """Build a minimal stand-in for `pymyporscheconnect.vehicle.PorscheVehicle`.
 
     Only the attributes the integration actually reads are populated.
     """
@@ -48,6 +48,9 @@ def _make_vehicle() -> SimpleNamespace:
     vehicle.has_porsche_connect = True
     vehicle.has_direct_charge = True
     vehicle.privacy_mode = False
+    vehicle.hibernation_mode = None
+    vehicle.ac_charging_current_limit = None
+    vehicle.capabilities = {}
     vehicle.vehicle_locked = True
     vehicle.vehicle_closed = True
     vehicle.doors_and_lids = {}
@@ -89,6 +92,8 @@ def mock_account(mock_vehicle) -> MagicMock:
     account = MagicMock()
     account.token = TEST_TOKEN
     account.get_vehicles = AsyncMock(return_value=[mock_vehicle])
+    account.get_recall_campaigns = AsyncMock(return_value=[])
+    account.get_service_appointments = AsyncMock(return_value=[])
     return account
 
 
@@ -100,11 +105,11 @@ def mock_connection_cls() -> Generator[MagicMock, None, None]:
     instance.token = TEST_TOKEN
     with (
         patch(
-            "custom_components.porscheconnect.config_flow.Connection",
+            "custom_components.myporscheconnect.config_flow.Connection",
             return_value=instance,
         ) as cf_cls,
         patch(
-            "custom_components.porscheconnect.Connection",
+            "custom_components.myporscheconnect.Connection",
             return_value=instance,
         ),
     ):
@@ -116,7 +121,7 @@ def mock_connection_cls() -> Generator[MagicMock, None, None]:
 def mock_account_cls(mock_account) -> Generator[MagicMock, None, None]:
     """Patch `PorscheConnectAccount` where __init__.py imports it."""
     with patch(
-        "custom_components.porscheconnect.PorscheConnectAccount",
+        "custom_components.myporscheconnect.PorscheConnectAccount",
         return_value=mock_account,
     ) as cls:
         yield cls

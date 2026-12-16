@@ -7,7 +7,7 @@ import json
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.diagnostics import (
+from custom_components.myporscheconnect.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 

@@ -9,14 +9,14 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pyporscheconnectapi.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,
 )
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.const import DOMAIN
 
 
 async def test_coordinator_update_failure_marks_retry(
@@ -33,10 +33,10 @@ async def test_coordinator_update_failure_marks_retry(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -74,10 +74,10 @@ async def test_coordinator_auth_failure_triggers_reauth(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -110,23 +110,23 @@ async def test_coordinator_persists_token_only_when_changed(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
         coordinator = mock_config_entry.runtime_data
 
         # Token unchanged since setup → no rewrite.
-        with patch("custom_components.porscheconnect.coordinator.async_save_token") as save:
+        with patch("custom_components.myporscheconnect.coordinator.async_save_token") as save:
             await coordinator._async_update_data()
             save.assert_not_called()
 
         # Token rotated → persisted exactly once.
         account.token = {"access_token": "rotated", "expires_in": 3600}
-        with patch("custom_components.porscheconnect.coordinator.async_save_token") as save:
+        with patch("custom_components.myporscheconnect.coordinator.async_save_token") as save:
             await coordinator._async_update_data()
             save.assert_called_once()
 
@@ -151,10 +151,10 @@ async def test_coordinator_captcha_required_triggers_reauth(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -189,10 +189,10 @@ async def test_picture_locations_retried_daily_when_empty(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -258,7 +258,7 @@ async def test_vehicle_removed_from_account_goes_unavailable_and_comes_back(
     from homeassistant.helpers import device_registry as dr
     from homeassistant.helpers import entity_registry as er
 
-    from custom_components.porscheconnect import async_remove_config_entry_device
+    from custom_components.myporscheconnect import async_remove_config_entry_device
 
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -303,7 +303,7 @@ async def test_hanging_api_times_out_instead_of_blocking(
 
     mock_vehicle.get_stored_overview = AsyncMock(side_effect=_hang)
     mock_config_entry.add_to_hass(hass)
-    with patch("custom_components.porscheconnect.coordinator._UPDATE_TIMEOUT", 0.01):
+    with patch("custom_components.myporscheconnect.coordinator._UPDATE_TIMEOUT", 0.01):
         assert not await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
 
@@ -344,7 +344,7 @@ async def test_throttled_login_is_retried_not_reauthenticated(
     mock_account_cls,
 ) -> None:
     """Porsche throttling logins says nothing about the password."""
-    from pyporscheconnectapi.exceptions import PorscheLoginThrottledError
+    from pymyporscheconnect.exceptions import PorscheLoginThrottledError
 
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -392,7 +392,7 @@ async def test_device_of_an_unloaded_entry_can_be_removed(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
     """Without a loaded entry there is no vehicle list to check against."""
-    from custom_components.porscheconnect import async_remove_config_entry_device
+    from custom_components.myporscheconnect import async_remove_config_entry_device
 
     mock_config_entry.add_to_hass(hass)
 
