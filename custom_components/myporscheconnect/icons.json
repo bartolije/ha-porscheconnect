@@ -28,6 +28,9 @@
     "number": {
       "target_soc": {
         "default": "mdi:battery-charging-medium"
+      },
+      "ac_charging_current_limit": {
+        "default": "mdi:current-ac"
       }
     },
     "switch": {
@@ -36,6 +39,9 @@
       },
       "direct_charging": {
         "default": "mdi:ev-station"
+      },
+      "hibernation": {
+        "default": "mdi:sleep"
       }
     },
     "sensor": {
@@ -130,6 +136,12 @@
       },
       "oil_level": {
         "default": "mdi:oil-level"
+      },
+      "recall_campaigns": {
+        "default": "mdi:alert-decagram-outline"
+      },
+      "next_service_appointment": {
+        "default": "mdi:calendar-wrench"
       }
     },
     "device_tracker": {

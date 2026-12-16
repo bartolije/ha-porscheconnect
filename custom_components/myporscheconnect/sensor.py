@@ -671,6 +671,69 @@ def _service_descriptions() -> list[PorscheSensorEntityDescription]:
 SENSOR_TYPES.extend(_service_descriptions())
 
 
+def _upcoming_appointments(
+    after_sales: dict[str, list[dict[str, Any]]],
+) -> list[tuple[datetime, dict[str, Any]]]:
+    """Return the service appointments with their start, soonest first."""
+    return sorted(
+        (
+            (slot, appointment)
+            for appointment in after_sales["appointments"]
+            if (slot := dt_util.parse_datetime(appointment.get("timeSlot") or ""))
+        ),
+        key=lambda pair: pair[0],
+    )
+
+
+def _next_appointment(after_sales: dict[str, list[dict[str, Any]]]) -> datetime | None:
+    """Return the start of the next service appointment."""
+    upcoming = _upcoming_appointments(after_sales)
+    return upcoming[0][0] if upcoming else None
+
+
+def _next_appointment_attrs(
+    after_sales: dict[str, list[dict[str, Any]]],
+) -> dict[str, Any]:
+    """Return the Porsche Centre of the next appointment."""
+    upcoming = _upcoming_appointments(after_sales)
+    return {"dealer": upcoming[0][1].get("dealerDisplayName")} if upcoming else {}
+
+
+@dataclass(frozen=True, kw_only=True)
+class PorscheAfterSalesSensorEntityDescription(SensorEntityDescription):
+    """Describes a sensor fed by the after-sales API (account level, not the car)."""
+
+    value_fn: Callable[[dict[str, list[dict[str, Any]]]], int | datetime | None]
+    attr_fn: Callable[[dict[str, list[dict[str, Any]]]], dict[str, Any]] = lambda _: {}
+
+
+AFTER_SALES_SENSOR_TYPES: list[PorscheAfterSalesSensorEntityDescription] = [
+    PorscheAfterSalesSensorEntityDescription(
+        key="recall_campaigns",
+        translation_key="recall_campaigns",
+        value_fn=lambda after_sales: len(after_sales["recalls"]),
+        attr_fn=lambda after_sales: {
+            "campaigns": [
+                {
+                    "description": campaign.get("description"),
+                    "remedy": campaign.get("remedy"),
+                    "safety_risk": campaign.get("safetyRisk"),
+                    "publication_date": campaign.get("publicationDate"),
+                }
+                for campaign in after_sales["recalls"]
+            ]
+        },
+    ),
+    PorscheAfterSalesSensorEntityDescription(
+        key="next_service_appointment",
+        translation_key="next_service_appointment",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=_next_appointment,
+        attr_fn=_next_appointment_attrs,
+    ),
+]
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: PorscheConnectConfigEntry,
@@ -680,11 +743,23 @@ async def async_setup_entry(
     coordinator: PorscheConnectDataUpdateCoordinator = config_entry.runtime_data
 
     known_vins: dict[str, object] = {}
+    known_after_sales: dict[str, object] = {}
 
     @callback
     def _async_add_entities() -> None:
-        new_entities: list[PorscheSensor] = []
+        new_entities: list[SensorEntity] = []
         for vehicle in coordinator.vehicles:
+            # Recalls and appointments arrive once the after-sales API answered,
+            # possibly after the car's other sensors.
+            if (
+                vehicle.vin in coordinator.after_sales
+                and known_after_sales.get(vehicle.vin) is not vehicle
+            ):
+                known_after_sales[vehicle.vin] = vehicle
+                new_entities.extend(
+                    PorscheAfterSalesSensor(coordinator, vehicle, description)
+                    for description in AFTER_SALES_SENSOR_TYPES
+                )
             if known_vins.get(vehicle.vin) is vehicle:
                 continue
             known_vins[vehicle.vin] = vehicle
@@ -750,4 +825,32 @@ class PorscheSensor(PorscheBaseEntity, SensorEntity):
         if self.entity_description.attr_fn:
             attributes.update(self.entity_description.attr_fn(self.vehicle) or {})
         self._attr_extra_state_attributes = attributes
+        super()._handle_coordinator_update()
+
+
+class PorscheAfterSalesSensor(PorscheBaseEntity, SensorEntity):
+    """A recall or service appointment sensor of one car."""
+
+    entity_description: PorscheAfterSalesSensorEntityDescription
+
+    def __init__(
+        self,
+        coordinator: PorscheConnectDataUpdateCoordinator,
+        vehicle: PorscheVehicle,
+        description: PorscheAfterSalesSensorEntityDescription,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, vehicle)
+        self.entity_description = description
+        self._attr_unique_id = f"{self._vin}-{description.key}"
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Take the latest recalls and appointments of this car."""
+        after_sales = self.coordinator.after_sales.get(self._vin)
+        if after_sales is not None:
+            self._attr_native_value = self.entity_description.value_fn(after_sales)
+            self._attr_extra_state_attributes = self.entity_description.attr_fn(
+                after_sales
+            )
         super()._handle_coordinator_update()

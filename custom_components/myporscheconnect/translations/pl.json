@@ -343,11 +343,20 @@
       },
       "oil_level": {
         "name": "Poziom oleju"
+      },
+      "recall_campaigns": {
+        "name": "Akcje serwisowe"
+      },
+      "next_service_appointment": {
+        "name": "Następna wizyta w serwisie"
       }
     },
     "number": {
       "target_soc": {
         "name": "Docelowy poziom naładowania"
+      },
+      "ac_charging_current_limit": {
+        "name": "Limit prądu ładowania AC"
       }
     },
     "lock": {
@@ -361,6 +370,9 @@
       },
       "direct_charging": {
         "name": "Natychmiastowe ładowanie"
+      },
+      "hibernation": {
+        "name": "Przerwij komunikację"
       }
     }
   },
@@ -409,6 +421,9 @@
     },
     "legacy_entry_busy": {
       "message": "Oczekiwanie na zakończenie ładowania starego wpisu Porsche Connect {title}"
+    },
+    "value_not_supported": {
+      "message": "{value} A nie jest obsługiwane przez samochód; dozwolone: {allowed}."
     }
   },
   "services": {

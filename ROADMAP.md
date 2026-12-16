@@ -18,8 +18,9 @@ The current version. **Update to it before 2.0**: it prepares the move.
 2.0 moves from the `porscheconnect` domain, shared with the
 [original integration](https://github.com/CJNE/ha-porscheconnect), to its own:
 `myporscheconnect`. The two can then be installed side by side, and this one can
-be listed in the default HACS store. 2.0 only does this move, with no new
-feature, so that any problem after the update has an obvious cause.
+be listed in the default HACS store. 2.0 also brings what My Porsche 22.26.51
+shows and the integration did not: interrupt communication, the AC charging
+current limit, recall campaigns and the next service appointment.
 
 How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
@@ -27,6 +28,13 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
   (#51).
 - [x] Library 2.0.0 released under its own name, `pymyporscheconnect`, so it
   installs next to the original library.
+- [x] Library 2.1.0 released: user agent of My Porsche 22.26.51, hibernation
+  mode, AC charging current limit, after-sales.
+- [ ] Interrupt communication, the hibernation mode of My Porsche 22.26.51
+  (#68): a switch, tested on a real car before release.
+- [ ] AC charging current limit (#69), to one of the values the car accepts.
+- [ ] Recall campaigns and next service appointment (#70), from Porsche's
+  after-sales service.
 - [x] End-to-end test: entity IDs, history, devices and names kept, from 1.3.0
   and from an older version.
 - [x] Repositories detached from the original project's fork network.
