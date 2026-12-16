@@ -56,6 +56,16 @@ SWITCH_TYPES: list[PorscheSwitchEntityDescription] = [
         remote_service_on=lambda v: v.remote_services.direct_charge_on(),
         remote_service_off=lambda v: v.remote_services.direct_charge_off(),
     ),
+    PorscheSwitchEntityDescription(
+        # "Interrupt communication" in the app: while on, the car sends no
+        # data and takes no command but this one.
+        key="hibernation",
+        translation_key="hibernation",
+        is_available=lambda v: v.hibernation_mode is not None and v.has_remote_services,
+        value_fn=lambda v: v.hibernation_mode,
+        remote_service_on=lambda v: v.remote_services.hibernation_on(),
+        remote_service_off=lambda v: v.remote_services.hibernation_off(),
+    ),
 ]
 
 

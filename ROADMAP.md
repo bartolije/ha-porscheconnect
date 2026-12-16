@@ -57,6 +57,11 @@ order. Changing anything on the car is tested on a real car first.
   ignores it, as in the My Porsche app.
 - [ ] Outdoor temperature: last valid value and its time as attributes while
   the car reports none (#47).
+- [ ] Interrupt communication, the hibernation mode of My Porsche 22.26.51
+  (#68): a switch, tested on a real car before release.
+- [ ] AC charging current limit (#69), to one of the values the car accepts.
+- [ ] Recall campaigns and next service appointment (#70), from Porsche's
+  after-sales service.
 
 ## Ideas, not planned yet
 

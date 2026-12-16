@@ -42,6 +42,9 @@ _HTTP_ACCOUNT_BLOCKED = (405, 423)
 # once a day rather than on every refresh of a rate-limited API.
 _PICTURE_RETRY_INTERVAL = timedelta(days=1)
 
+# Recalls and service appointments change rarely: asked for every 6 hours.
+_AFTER_SALES_INTERVAL = timedelta(hours=6)
+
 # A car missing from this many refreshes in a row has left the account: one
 # odd answer from Porsche must not delete a device and its entity settings.
 _STALE_AFTER_REFRESHES = 2
@@ -94,6 +97,29 @@ def has_charging_target(vehicle: PorscheVehicle) -> bool:
     )
 
 
+def ac_current_limits(vehicle: PorscheVehicle) -> list[int]:
+    """Return the AC charging current limits the car accepts, in amperes.
+
+    They come with the capabilities, in the metadata of the command; empty when
+    the car has no such limit or the capabilities could not be read.
+    """
+    commands = (getattr(vehicle, "capabilities", None) or {}).get("commands") or []
+    metadata = next(
+        (
+            command.get("metadata") or {}
+            for command in commands
+            if command.get("key") == "CHARGING_SETTINGS_AC_CURRENT_LIMIT_EDIT"
+            and (command.get("status") or {}).get("isEnabled")
+        ),
+        {},
+    )
+    return sorted(
+        value
+        for value in metadata.get("supportedAcChargingCurrentLimitsA") or []
+        if isinstance(value, int)
+    )
+
+
 @callback
 def async_save_token(
     hass: HomeAssistant,
@@ -129,6 +155,10 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
         self._seen_vehicles: dict[str, PorscheVehicle] = {}
         self._picture_attempts: dict[str, datetime] = {}
         self._missed_refreshes: dict[str, int] = {}
+        self._capabilities_read: set[str] = set()
+        # Per VIN: {"recalls": [...], "appointments": [...]}; empty until read.
+        self.after_sales: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        self._after_sales_attempt: datetime | None = None
 
         super().__init__(
             hass,
@@ -160,6 +190,67 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 vehicle.vin,
                 exc,
             )
+
+    async def _async_fetch_capabilities(self, vehicle: PorscheVehicle) -> None:
+        """Read the capabilities once, for the AC current limits; best-effort."""
+        self._capabilities_read.add(vehicle.vin)
+        try:
+            await vehicle.get_capabilities()
+        except PorscheExceptionError as exc:
+            _LOGGER.debug("Could not fetch capabilities for %s: %s", vehicle.vin, exc)
+
+    async def _async_fetch_after_sales(self) -> None:
+        """Read recalls and service appointments; best-effort, like the pictures."""
+        self._after_sales_attempt = dt_util.utcnow()
+        # The API needs a country and a language: Home Assistant's own.
+        country = self.hass.config.country
+        if not country:
+            return
+        language = self.hass.config.language
+        try:
+            recalls = await self.controller.get_recall_campaigns(country, language)
+            appointments = await self.controller.get_service_appointments(
+                country, language
+            )
+        except PorscheExceptionError as exc:
+            _LOGGER.debug("Could not fetch recalls and appointments: %s", exc)
+            return
+        self.after_sales = {
+            vehicle.vin: {
+                "recalls": next(
+                    (
+                        entry.get("campaigns") or []
+                        for entry in recalls
+                        if entry.get("vin") == vehicle.vin
+                    ),
+                    [],
+                ),
+                "appointments": [
+                    appointment
+                    for appointment in appointments
+                    if appointment.get("vin") == vehicle.vin
+                ],
+            }
+            for vehicle in self.vehicles
+        }
+
+    async def _async_refresh_extras(self, vehicle: PorscheVehicle) -> None:
+        """Fetch what a car needs besides its overview, when due."""
+        # Pictures are cosmetic and best-effort: fetched at setup, then once a
+        # day while still empty; the image platform adds the entities once they
+        # appear.
+        if self._picture_retry_due(vehicle):
+            await self._async_fetch_pictures(vehicle)
+        if (
+            vehicle.ac_charging_current_limit is not None
+            and vehicle.vin not in self._capabilities_read
+        ):
+            await self._async_fetch_capabilities(vehicle)
+
+    def _after_sales_due(self) -> bool:
+        """Return True if recalls and appointments should be read again."""
+        last = self._after_sales_attempt
+        return last is None or dt_util.utcnow() - last >= _AFTER_SALES_INTERVAL
 
     def _picture_retry_due(self, vehicle: PorscheVehicle) -> bool:
         """Return True if empty picture locations should be fetched again."""
@@ -243,11 +334,9 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
                 for vehicle in self.vehicles:
                     await vehicle.get_stored_overview()
                     self._async_update_contract_issue(vehicle)
-                    # Pictures are cosmetic and best-effort: fetched at setup,
-                    # then once a day while still empty; the image platform
-                    # adds the entities once they appear.
-                    if self._picture_retry_due(vehicle):
-                        await self._async_fetch_pictures(vehicle)
+                    await self._async_refresh_extras(vehicle)
+                if self._after_sales_due():
+                    await self._async_fetch_after_sales()
 
         except PorscheLoginThrottledError as exc:
             # Too many logins: the password is fine, try again at the next refresh.

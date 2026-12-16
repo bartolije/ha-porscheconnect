@@ -13,9 +13,9 @@ from homeassistant.components.number import (
     NumberEntityDescription,
     NumberMode,
 )
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, UnitOfElectricCurrent
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pymyporscheconnect.exceptions import PorscheExceptionError
 from pymyporscheconnect.vehicle import PorscheVehicle
@@ -24,6 +24,7 @@ from .const import DOMAIN
 from .coordinator import (
     PorscheConnectConfigEntry,
     PorscheConnectDataUpdateCoordinator,
+    ac_current_limits,
     has_charging_target,
 )
 from .entity import PorscheBaseEntity
@@ -41,6 +42,8 @@ class PorscheNumberEntityDescription(NumberEntityDescription):
     value_fn: Callable[[PorscheVehicle], float | int | None]
     remote_service: Callable[[PorscheVehicle, float | int], Coroutine[Any, Any, Any]]
     is_available: Callable[[PorscheVehicle], bool] = lambda _: False
+    # The values the car accepts, when they are not a plain range.
+    allowed_fn: Callable[[PorscheVehicle], list[int]] | None = None
 
 
 NUMBER_TYPES: list[PorscheNumberEntityDescription] = [
@@ -57,6 +60,20 @@ NUMBER_TYPES: list[PorscheNumberEntityDescription] = [
         value_fn=lambda v: v.charging_target,
         remote_service=lambda v, o: v.remote_services.set_target_soc(
             target_soc=int(o),
+        ),
+    ),
+    PorscheNumberEntityDescription(
+        key="ac_charging_current_limit",
+        translation_key="ac_charging_current_limit",
+        device_class=NumberDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        native_step=1.0,
+        mode=NumberMode.BOX,
+        is_available=lambda v: bool(ac_current_limits(v)) and v.has_remote_services,
+        allowed_fn=ac_current_limits,
+        value_fn=lambda v: v.ac_charging_current_limit,
+        remote_service=lambda v, o: v.remote_services.set_ac_charging_current_limit(
+            int(o)
         ),
     ),
 ]
@@ -107,6 +124,9 @@ class PorscheNumber(PorscheBaseEntity, NumberEntity):
 
         self.entity_description = description
         self._attr_unique_id = f"{self._vin}-{description.key}"
+        if description.allowed_fn and (allowed := description.allowed_fn(vehicle)):
+            self._attr_native_min_value = allowed[0]
+            self._attr_native_max_value = allowed[-1]
 
     @property
     def native_value(self) -> float | None:
@@ -115,6 +135,20 @@ class PorscheNumber(PorscheBaseEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Update to the vehicle."""
+        allowed_fn = self.entity_description.allowed_fn
+        if (
+            allowed_fn
+            and (allowed := allowed_fn(self.vehicle))
+            and value not in allowed
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="value_not_supported",
+                translation_placeholders={
+                    "value": f"{value:g}",
+                    "allowed": ", ".join(str(item) for item in allowed),
+                },
+            )
         _LOGGER.debug(
             "Executing '%s' on vehicle '%s' to value '%s'",
             self.entity_description.key,

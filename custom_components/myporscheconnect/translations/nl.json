@@ -343,11 +343,20 @@
       },
       "oil_level": {
         "name": "Oliepeil"
+      },
+      "recall_campaigns": {
+        "name": "Terugroepacties"
+      },
+      "next_service_appointment": {
+        "name": "Volgende serviceafspraak"
       }
     },
     "number": {
       "target_soc": {
         "name": "Gewenste laadtoestand"
+      },
+      "ac_charging_current_limit": {
+        "name": "AC-laadstroomlimiet"
       }
     },
     "lock": {
@@ -361,6 +370,9 @@
       },
       "direct_charging": {
         "name": "Direct laden"
+      },
+      "hibernation": {
+        "name": "Communicatie onderbreken"
       }
     }
   },
@@ -409,6 +421,9 @@
     },
     "legacy_entry_busy": {
       "message": "Wachten tot de oude Porsche Connect-vermelding {title} klaar is met laden"
+    },
+    "value_not_supported": {
+      "message": "{value} A wordt niet ondersteund door de auto; toegestaan: {allowed}."
     }
   },
   "services": {

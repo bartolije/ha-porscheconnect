@@ -343,11 +343,20 @@
       },
       "oil_level": {
         "name": "Ölstand"
+      },
+      "recall_campaigns": {
+        "name": "Rückrufaktionen"
+      },
+      "next_service_appointment": {
+        "name": "Nächster Servicetermin"
       }
     },
     "number": {
       "target_soc": {
         "name": "Ziel-Ladezustand"
+      },
+      "ac_charging_current_limit": {
+        "name": "AC-Ladestrombegrenzung"
       }
     },
     "lock": {
@@ -361,6 +370,9 @@
       },
       "direct_charging": {
         "name": "Direktladen"
+      },
+      "hibernation": {
+        "name": "Kommunikation unterbrechen"
       }
     }
   },
@@ -409,6 +421,9 @@
     },
     "legacy_entry_busy": {
       "message": "Warten, bis der alte Porsche-Connect-Eintrag {title} fertig geladen ist"
+    },
+    "value_not_supported": {
+      "message": "{value} A wird vom Fahrzeug nicht unterstützt; zulässig: {allowed}."
     }
   },
   "services": {

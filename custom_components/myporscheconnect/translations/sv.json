@@ -343,11 +343,20 @@
       },
       "oil_level": {
         "name": "Oljenivå"
+      },
+      "recall_campaigns": {
+        "name": "Återkallelser"
+      },
+      "next_service_appointment": {
+        "name": "Nästa servicebesök"
       }
     },
     "number": {
       "target_soc": {
         "name": "Mål för laddningsnivå"
+      },
+      "ac_charging_current_limit": {
+        "name": "Gräns för AC-laddström"
       }
     },
     "lock": {
@@ -361,6 +370,9 @@
       },
       "direct_charging": {
         "name": "Direktladdning"
+      },
+      "hibernation": {
+        "name": "Avbryt kommunikation"
       }
     }
   },
@@ -409,6 +421,9 @@
     },
     "legacy_entry_busy": {
       "message": "Väntar på att den gamla Porsche Connect-posten {title} ska laddas klart"
+    },
+    "value_not_supported": {
+      "message": "{value} A stöds inte av bilen, som accepterar: {allowed}."
     }
   },
   "services": {

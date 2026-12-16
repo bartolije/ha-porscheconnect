@@ -62,11 +62,17 @@ them from the device page if you want them.
 | Anti-theft mode | Service, transport or disarmed mode of the Vehicle Tracking System, with its end time | Cars with the Vehicle Tracking System |
 | Last update from the car | When the car last sent its data | Cars that report it |
 | Software update status ³ | State of the over-the-air update, as the car reports it | Cars that report it |
+| Recall campaigns ¹ | Number of open recall campaigns; each campaign (description, remedy, safety risk, publication date) is an attribute | Every car, when Home Assistant has a country set |
+| Next service appointment ¹ | Start of the next appointment booked with a Porsche Centre, the centre as an attribute | Every car, when Home Assistant has a country set |
 
 A sensor read from one measurement has a `last_modified` attribute: when the
 car measured the value. Without mobile reception the car sends nothing, and
 Porsche keeps serving the last values it received. The charging status also
 gives why a charge pauses or fails (`pause_reason`, `error_reason`).
+
+Recall campaigns and service appointments come from Porsche's after-sales
+service, in the country and language of Home Assistant (Settings > System >
+General), and are read every 6 hours.
 
 **Binary sensors**
 
@@ -94,6 +100,8 @@ gives why a charge pauses or fails (`pause_reason`, `error_reason`).
 | Remote climatisation ² (`switch`) | Same command as the climate entity, without a temperature | Electric and plug-in hybrid with remote services |
 | Direct charging (`switch`) | Charges now, ignoring the timers | Cars with direct charging |
 | Target state of charge (`number`) | Sets the level the charge stops at, 25 to 100 % | Cars with a charging target setting and remote services |
+| AC charging current limit ¹ (`number`) | Limits the AC charging current, in amperes, to one of the values the car accepts | Cars that report the limit, with remote services |
+| Interrupt communication ¹ (`switch`) | "Interrupt communication" of the My Porsche app, for a car left unused for a long time: while on, the car sends no new data | Cars that report it, with remote services |
 | Flash indicators (`button`) | Flashes the indicators | Cars with remote services |
 | Honk and flash indicators (`button`) | Sounds the horn and flashes | Cars with remote services |
 | Get current vehicle information (`button`) | Asks the car for fresh data | Cars with remote services |
