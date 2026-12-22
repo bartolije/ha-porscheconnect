@@ -61,7 +61,8 @@ async def test_hibernation_switch():
     assert desc.is_available(_vehicle()) is True
     # The car does not report the measurement: no switch.
     assert desc.is_available(_vehicle(hibernation_mode=None)) is False
-    assert desc.is_available(_vehicle(has_remote_services=False)) is False
+    # A 718 reports it without REMOTE_ACCESS_AUTHORIZATION.
+    assert desc.is_available(_vehicle(has_remote_services=False)) is True
 
     vehicle = _vehicle(hibernation_mode=True)
     switch = PorscheSwitch(MagicMock(), vehicle, desc)

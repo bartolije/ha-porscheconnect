@@ -21,7 +21,7 @@ all there is to do. From an older version, one more step, below.
 | HACS, on 1.3 | Download 2.0, restart. Done. | Everything |
 | HACS, on an older 1.x | Download 2.0, restart: the old version keeps running. Then add **My Porsche Connect** (*Settings → Devices & services → Add integration*), sign in, and restart once more: until then the old `porscheconnect.` actions fail. | Everything |
 | A copy of the folder | Copy the new `custom_components/myporscheconnect` folder next to the old one, restart. | Everything |
-| Home Assistant Marketplace | It refuses an update that changes the domain. Delete the integration's entry, uninstall it, install it again, restart, then add **My Porsche Connect** and sign in. | Entity names and history. Automations that target the device must point at it again. |
+| Home Assistant Marketplace | It refuses an update that changes the domain. [Copy the folder first](#from-the-marketplace), then let the Marketplace follow it. | Everything |
 
 *Everything* means: the same entity IDs, their history and statistics, the same
 device (automations and dashboards keep working), the names you gave and the
@@ -30,6 +30,29 @@ entities you disabled, without signing in again.
 **Make a backup first** (*Settings → System → Backups*). It is the only way
 back: once 2.0 has taken your entry over, installing 1.x again does not bring
 the old entry back.
+
+## From the Marketplace
+
+The Marketplace answers that the integration "changed its domain, uninstall it
+and install it again". **Don't do that yet**: it makes you delete your entry,
+and with it the names you gave and the link with the automations that target the
+device. In this order, nothing is lost:
+
+1. On 1.3, download `myporscheconnect.zip` from the
+   [release](https://github.com/bartolije/ha-porscheconnect/releases) and unzip it
+   into a new folder, `custom_components/myporscheconnect`. Leave the
+   `porscheconnect` folder where it is.
+2. Restart Home Assistant, then [check that it worked](#check-that-it-worked).
+3. In the Marketplace, uninstall **My Porsche Connect**, then install it again and
+   restart. Your entry has moved, so nothing goes with it. Never delete the entry
+   in *Devices & services*.
+
+For a pre-release, turn on pre-releases before you install it again. If the
+Marketplace offers 1.3, don't install it.
+
+You copied 1.3 over the original integration, and the Marketplace still lists
+**Porsche Connect** by CJNE? Same steps; at step 3, uninstall that one, then add
+this repository and install it.
 
 ## What happens at the restart
 

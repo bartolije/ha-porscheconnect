@@ -11,5 +11,5 @@
   "loggers": ["pymyporscheconnect"],
   "quality_scale": "gold",
   "requirements": ["pymyporscheconnect==2.1.0"],
-  "version": "2.0.0rc1"
+  "version": "2.0.0rc2"
 }

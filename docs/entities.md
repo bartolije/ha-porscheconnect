@@ -101,7 +101,7 @@ General), and are read every 6 hours.
 | Direct charging (`switch`) | Charges now, ignoring the timers | Cars with direct charging |
 | Target state of charge (`number`) | Sets the level the charge stops at, 25 to 100 % | Cars with a charging target setting and remote services |
 | AC charging current limit ¹ (`number`) | Limits the AC charging current, in amperes, to one of the values the car accepts | Cars that report the limit, with remote services |
-| Interrupt communication ¹ (`switch`) | "Interrupt communication" of the My Porsche app, for a car left unused for a long time: while on, the car sends no new data | Cars that report it, with remote services |
+| Interrupt communication ¹ (`switch`) | "Interrupt communication" of the My Porsche app, for a car left unused for a long time: while on, the car sends no new data | Cars that report it |
 | Flash indicators (`button`) | Flashes the indicators | Cars with remote services |
 | Honk and flash indicators (`button`) | Sounds the horn and flashes | Cars with remote services |
 | Get current vehicle information (`button`) | Asks the car for fresh data | Cars with remote services |
