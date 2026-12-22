@@ -30,7 +30,10 @@ jobs:
         run: |
           pip install -r requirements_test.txt
           pip install --upgrade pytest-homeassistant
-          python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
+          ha=$(python -c "import homeassistant.const as c; print(c.__version__)")
+          echo "Home Assistant $ha"
+          # Home Assistant's own pins: pip ignores them, and a newer habluetooth breaks its test plugin.
+          pip install -c "https://raw.githubusercontent.com/home-assistant/core/$ha/homeassistant/package_constraints.txt" "homeassistant==$ha"
       - name: Tests suite
         id: tests
         run: pytest --timeout=9 -n auto -p no:sugar tests

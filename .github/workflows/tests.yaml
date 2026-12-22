@@ -65,7 +65,9 @@ jobs:
       - name: Install requirements
         run: |
           pip install --constraint=.github/workflows/constraints.txt pip
-          pip install -r requirements_test.txt mypy==2.4.1
+          # Home Assistant's own pins: pip ignores them, and a newer habluetooth breaks its test plugin.
+          ha=$(sed -n 's/^pytest-homeassistant==//p' requirements_test.txt)
+          pip install -r requirements_test.txt -c "https://raw.githubusercontent.com/home-assistant/core/$ha/homeassistant/package_constraints.txt" mypy==2.4.1
       - name: Type check
         run: mypy
 
@@ -82,7 +84,9 @@ jobs:
       - name: Install requirements
         run: |
           pip install --constraint=.github/workflows/constraints.txt pip
-          pip install -r requirements_test.txt
+          # Home Assistant's own pins: pip ignores them, and a newer habluetooth breaks its test plugin.
+          ha=$(sed -n 's/^pytest-homeassistant==//p' requirements_test.txt)
+          pip install -r requirements_test.txt -c "https://raw.githubusercontent.com/home-assistant/core/$ha/homeassistant/package_constraints.txt"
       - name: Tests suite
         run: |
           pytest \
