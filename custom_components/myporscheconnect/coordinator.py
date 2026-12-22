@@ -44,6 +44,8 @@ _PICTURE_RETRY_INTERVAL = timedelta(days=1)
 
 # Recalls and service appointments change rarely: asked for every 6 hours.
 _AFTER_SALES_INTERVAL = timedelta(hours=6)
+# A slow after-sales service must not hold back the cars (seconds).
+_AFTER_SALES_TIMEOUT = 15
 
 # A car missing from this many refreshes in a row has left the account: one
 # odd answer from Porsche must not delete a device and its entity settings.
@@ -208,14 +210,23 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
             return
         language = self.hass.config.language
         try:
-            recalls = await self.controller.get_recall_campaigns(country, language)
-            appointments = await self.controller.get_service_appointments(
-                country, language
-            )
-        except PorscheExceptionError as exc:
-            _LOGGER.debug("Could not fetch recalls and appointments: %s", exc)
-            return
-        self.after_sales = {
+            async with asyncio.timeout(_AFTER_SALES_TIMEOUT):
+                recalls = await self.controller.get_recall_campaigns(country, language)
+                appointments = await self.controller.get_service_appointments(
+                    country, language
+                )
+            self.after_sales = self._after_sales_by_vin(recalls, appointments)
+        except (PorscheExceptionError, TimeoutError) as exc:
+            _LOGGER.debug("Could not fetch recalls and appointments: %r", exc)
+        except (AttributeError, TypeError):
+            # Not the shape seen so far: the cars must still load.
+            _LOGGER.debug("Unexpected recalls or appointments", exc_info=True)
+
+    def _after_sales_by_vin(
+        self, recalls: list[dict[str, Any]], appointments: list[dict[str, Any]]
+    ) -> dict[str, dict[str, list[dict[str, Any]]]]:
+        """Sort the recalls and appointments of the account by car."""
+        return {
             vehicle.vin: {
                 "recalls": next(
                     (
@@ -335,8 +346,8 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
                     await vehicle.get_stored_overview()
                     self._async_update_contract_issue(vehicle)
                     await self._async_refresh_extras(vehicle)
-                if self._after_sales_due():
-                    await self._async_fetch_after_sales()
+            if self._after_sales_due():
+                await self._async_fetch_after_sales()
 
         except PorscheLoginThrottledError as exc:
             # Too many logins: the password is fine, try again at the next refresh.

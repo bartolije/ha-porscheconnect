@@ -5,7 +5,9 @@ Version 2.0 moves My Porsche Connect from the
 [original integration](https://github.com/CJNE/ha-porscheconnect), to its own:
 `myporscheconnect`. The two can then be installed side by side.
 
-2.0 brings no new feature: only this move. Your car, entities and history stay.
+Your car, entities and history stay. 2.0 also adds, on the cars that support
+them: interrupt communication, the AC charging current limit, recall campaigns
+and the next service appointment ([entities](entities.md)).
 
 ## From 1.3, it is automatic
 
@@ -17,7 +19,7 @@ all there is to do. From an older version, one more step, below.
 | You installed with | What to do | What you keep |
 | --- | --- | --- |
 | HACS, on 1.3 | Download 2.0, restart. Done. | Everything |
-| HACS, on an older 1.x | Download 2.0, restart: the old version keeps running. Then add **My Porsche Connect** (*Settings → Devices & services → Add integration*) and sign in. | Everything |
+| HACS, on an older 1.x | Download 2.0, restart: the old version keeps running. Then add **My Porsche Connect** (*Settings → Devices & services → Add integration*), sign in, and restart once more: until then the old `porscheconnect.` actions fail. | Everything |
 | A copy of the folder | Copy the new `custom_components/myporscheconnect` folder next to the old one, restart. | Everything |
 | Home Assistant Marketplace | It refuses an update that changes the domain. Delete the integration's entry, uninstall it, install it again, restart, then add **My Porsche Connect** and sign in. | Entity names and history. Automations that target the device must point at it again. |
 
@@ -73,5 +75,5 @@ itself from the original integration yet
 entry first, then add **My Porsche Connect**: the new entities take the names
 it freed, and their history with them.
 
-**I skipped 1.3.** See the table: after the update, add the integration and sign
-in; the old entry moves over the same way.
+**I skipped 1.3.** See the table: after the update, add the integration, sign in
+and restart; the old entry moves over the same way.

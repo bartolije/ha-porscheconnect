@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from pymyporscheconnect.exceptions import PorscheExceptionError
@@ -104,8 +106,10 @@ async def test_recalls_and_next_appointment_sensors(
     mock_config_entry: MockConfigEntry,
     mock_account,
     mock_vehicle,
+    freezer,
 ) -> None:
     """Read with Home Assistant's country and language, one pair of sensors per car."""
+    freezer.move_to("2026-12-22T12:00:00+00:00")
     hass.config.country = "FR"
     hass.config.language = "en"
     vin = mock_vehicle.vin
@@ -116,6 +120,7 @@ async def test_recalls_and_next_appointment_sensors(
     mock_account.get_service_appointments.return_value = [
         {"id": "2", "vin": vin, "timeSlot": "2027-02-03T09:00:00+01:00", "dealerDisplayName": "Centre B"},
         {"id": "1", "vin": vin, "timeSlot": "2027-01-10T14:30:00+01:00", "dealerDisplayName": "Centre A"},
+        {"id": "0", "vin": vin, "timeSlot": "2026-11-05T09:00:00+01:00", "dealerDisplayName": "Past"},
         {"id": "3", "vin": "OTHER", "timeSlot": "2026-12-20T08:00:00+01:00", "dealerDisplayName": "Elsewhere"},
     ]
 
@@ -130,6 +135,49 @@ async def test_recalls_and_next_appointment_sensors(
     appointment = hass.states.get("sensor.taycan_next_service_appointment")
     assert appointment.state == "2027-01-10T13:30:00+00:00"
     assert appointment.attributes["dealer"] == "Centre A"
+
+
+async def test_appointment_without_time_zone_takes_home_assistants(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_account,
+    mock_vehicle,
+    freezer,
+) -> None:
+    freezer.move_to("2026-12-22T12:00:00+00:00")
+    hass.config.country = "FR"
+    await hass.config.async_set_time_zone("Europe/Paris")
+    mock_account.get_service_appointments.return_value = [
+        {"vin": mock_vehicle.vin, "timeSlot": "2027-01-10T14:30:00"},
+        {"vin": mock_vehicle.vin, "timeSlot": "2027-02-03T09:00:00+01:00"},
+    ]
+    await _setup(hass, mock_config_entry, mock_account)
+    state = hass.states.get("sensor.taycan_next_service_appointment")
+    assert state.state == "2027-01-10T13:30:00+00:00"
+
+
+async def _hang(*_args) -> None:
+    await asyncio.sleep(30)
+
+
+@pytest.mark.parametrize(
+    "recalls",
+    [_hang, AsyncMock(return_value={"message": "maintenance"}), AsyncMock(return_value=None)],
+    ids=["slow", "other shape", "nothing"],
+)
+async def test_after_sales_trouble_does_not_stop_the_cars(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_account,
+    recalls,
+) -> None:
+    hass.config.country = "FR"
+    mock_account.get_recall_campaigns = recalls
+    with patch("custom_components.myporscheconnect.coordinator._AFTER_SALES_TIMEOUT", 0.05):
+        await _setup(hass, mock_config_entry, mock_account)
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("lock.taycan_door_lock") is not None
+    assert hass.states.get("sensor.taycan_recall_campaigns") is None
 
 
 async def test_after_sales_skipped_without_country_and_failures_tolerated(

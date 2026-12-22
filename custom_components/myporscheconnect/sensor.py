@@ -674,12 +674,15 @@ SENSOR_TYPES.extend(_service_descriptions())
 def _upcoming_appointments(
     after_sales: dict[str, list[dict[str, Any]]],
 ) -> list[tuple[datetime, dict[str, Any]]]:
-    """Return the service appointments with their start, soonest first."""
+    """Return the service appointments to come with their start, soonest first."""
+    now = dt_util.utcnow()
     return sorted(
         (
-            (slot, appointment)
+            (start, appointment)
             for appointment in after_sales["appointments"]
             if (slot := dt_util.parse_datetime(appointment.get("timeSlot") or ""))
+            # Without a time zone, as_utc takes Home Assistant's.
+            and (start := dt_util.as_utc(slot)) >= now
         ),
         key=lambda pair: pair[0],
     )

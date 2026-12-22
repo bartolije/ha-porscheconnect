@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import copy
+import json
 import logging
 import shutil
 from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntryState, OperationNotAllowed
@@ -216,9 +218,21 @@ async def _async_adopt_legacy_entry(
         _LOGGER.info("Took over %s from the porscheconnect domain", old.title)
     if not hass.config_entries.async_entries(LEGACY_DOMAIN):
         # Our own pre-2.0 folder, left behind by HACS when it installs 2.0.
-        await hass.async_add_executor_job(
-            partial(shutil.rmtree, legacy.file_path, ignore_errors=True)
-        )
+        await hass.async_add_executor_job(_remove_legacy_folder, legacy.file_path)
+
+
+def _remove_legacy_folder(folder: Path) -> None:
+    """Delete our pre-2.0 folder, unless something else is installed there by now.
+
+    Home Assistant keeps the manifest it read at start-up: only the one on disk
+    tells whether the upstream integration has been installed there since.
+    """
+    try:
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if manifest.get("documentation") == DOCUMENTATION_URL:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 @callback

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -53,9 +54,11 @@ def _new_entry(hass: HomeAssistant) -> MockConfigEntry:
     return entry
 
 
-def _legacy_integration(documentation: str = DOCUMENTATION_URL):
+def _legacy_integration(
+    documentation: str = DOCUMENTATION_URL, folder: Path = OLD_FOLDER
+):
     integration = SimpleNamespace(
-        is_built_in=False, documentation=documentation, file_path=OLD_FOLDER
+        is_built_in=False, documentation=documentation, file_path=folder
     )
     return patch(
         "custom_components.myporscheconnect.async_get_integration",
@@ -115,8 +118,15 @@ async def test_import_aborts_when_the_old_entry_is_gone(hass: HomeAssistant) -> 
     assert result["type"] is FlowResultType.ABORT
 
 
+def _folder(tmp_path: Path, documentation: str) -> Path:
+    folder = tmp_path / LEGACY_DOMAIN
+    folder.mkdir()
+    (folder / "manifest.json").write_text(json.dumps({"documentation": documentation}))
+    return folder
+
+
 async def test_moves_devices_and_entities_then_removes_old_entry(
-    hass: HomeAssistant,
+    hass: HomeAssistant, tmp_path: Path
 ) -> None:
     """Same entity_id (history), same device id (automations), old entry and folder gone."""
     old = _legacy_entry(hass)
@@ -132,10 +142,8 @@ async def test_moves_devices_and_entities_then_removes_old_entry(
         device_id=device.id,
         suggested_object_id="garage_mileage",
     )
-    with (
-        _legacy_integration(),
-        patch("custom_components.myporscheconnect.shutil.rmtree") as rmtree,
-    ):
+    folder = _folder(tmp_path, DOCUMENTATION_URL)
+    with _legacy_integration(folder=folder):
         await _async_adopt_legacy_entry(hass, new)
 
     moved = er.async_get(hass).async_get(entity.entity_id)
@@ -149,7 +157,17 @@ async def test_moves_devices_and_entities_then_removes_old_entry(
     assert device.config_entry_id == new.entry_id
     assert hass.config_entries.async_get_entry(old.entry_id) is None
     assert new.data[CONF_LEGACY] is True
-    rmtree.assert_called_once_with(OLD_FOLDER, ignore_errors=True)
+    assert not folder.exists()
+
+
+async def test_keeps_the_upstream_integration_installed_since_start_up(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """HA still holds our old manifest, the folder is now CJNE's."""
+    folder = _folder(tmp_path, "https://github.com/CJNE/ha-porscheconnect")
+    with _legacy_integration(folder=folder):
+        await _async_adopt_legacy_entry(hass, _new_entry(hass))
+    assert folder.exists()
 
 
 async def test_another_account_is_left_for_its_own_entry(hass: HomeAssistant) -> None:
