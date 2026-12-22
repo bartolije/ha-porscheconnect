@@ -40,7 +40,7 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
 - [x] Repositories detached from the original project's fork network.
 - [ ] Most installations on 1.3 (Home Assistant analytics; target 80 %), checked
   on 4 January 2027.
-- [ ] 2.0.0b1 pre-release for testers, mid-January.
+- [x] 2.0.0rc1 pre-release for testers, December.
 - [ ] Tested on a real installation.
 - [ ] 2.0.0 released, by 25 January 2027.
 - [ ] Documentation split into pages: entities, actions and examples,
