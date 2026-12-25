@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Failed to connect",
       "invalid_auth": "Invalid authentication",
+      "app_action_required": "Porsche asks you to confirm something first (two-step verification, terms or e-mail). Log in once with the My Porsche app, then try again.",
       "login_throttled": "Porsche is limiting login attempts. Wait a few hours before trying again.",
       "unknown": "Unexpected error"
     },

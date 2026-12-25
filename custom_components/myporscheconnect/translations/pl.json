@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Nie udało się nawiązać połączenia",
       "invalid_auth": "Nieprawidłowe dane uwierzytelniające",
+      "app_action_required": "Porsche wymaga najpierw potwierdzenia (weryfikacja dwuetapowa, warunki lub e-mail). Zaloguj się raz w aplikacji My Porsche i spróbuj ponownie.",
       "login_throttled": "Porsche ogranicza liczbę prób logowania. Odczekaj kilka godzin przed ponowną próbą.",
       "unknown": "Nieoczekiwany błąd"
     },

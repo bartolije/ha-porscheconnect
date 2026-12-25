@@ -10,6 +10,6 @@
   "issue_tracker": "https://github.com/bartolije/ha-porscheconnect/issues",
   "loggers": ["pymyporscheconnect"],
   "quality_scale": "gold",
-  "requirements": ["pymyporscheconnect==2.1.0"],
-  "version": "2.0.0rc2"
+  "requirements": ["pymyporscheconnect==2.1.1"],
+  "version": "2.0.0rc3"
 }

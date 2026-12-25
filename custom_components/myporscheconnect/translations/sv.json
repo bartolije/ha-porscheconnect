@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Det gick inte att ansluta",
       "invalid_auth": "Ogiltig autentisering",
+      "app_action_required": "Porsche vill först ha en bekräftelse (tvåstegsverifiering, villkor eller e-post). Logga in en gång i appen My Porsche och försök igen.",
       "login_throttled": "Porsche begränsar antalet inloggningsförsök. Vänta några timmar innan du försöker igen.",
       "unknown": "Oväntat fel"
     },
