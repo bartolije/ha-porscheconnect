@@ -68,7 +68,8 @@ renewal, the entities come back by themselves.
 **What you see.** A car of yours has no device, or its device is gone.
 
 **Why.** The model has no Porsche Connect, or the car is no longer on your My
-Porsche account. A car that left the account is removed after about an hour.
+Porsche account. A car that left the account is removed within 12 hours. The
+last car of an account is not removed by itself: delete its device by hand.
 
 **What to do.** Check the car in the My Porsche app. Once it is on the account
 again, it comes back at the next update.
@@ -136,5 +137,6 @@ remove it before posting.
 - On some model years, Porsche does not keep a charge target set from outside
   its own app.
 - A captcha may be asked at sign-in, more often after several attempts.
-- Entities are created from what the car reports when it is first seen. If it
-  starts reporting something new later, reload the integration.
+- An entity appears once the car reports what it shows. While the car sends
+  nothing (privacy mode, communication interrupted), doors, tire pressure and
+  dashboard alerts are unknown.

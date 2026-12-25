@@ -37,6 +37,10 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
   after-sales service.
 - [x] End-to-end test: entity IDs, history, devices and names kept, from 1.3.0
   and from an older version.
+- [x] Reliability: unknown rather than closed or OK without data, entities
+  added when the car reports them, one failing car keeps the others, renewed
+  sign-in kept after a failure, longer waits when Porsche limits requests,
+  fewer requests (the list of cars every 6 hours).
 - [x] Repositories detached from the original project's fork network.
 - [ ] Most installations on 1.3 (Home Assistant analytics; target 80 %), checked
   on 4 January 2027.

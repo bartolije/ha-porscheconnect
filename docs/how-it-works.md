@@ -14,7 +14,12 @@ Porsche limits how often it can be asked, so there is no setting to go faster.
   asks the car itself for fresh data.
 - After a command (lock, climatisation, charging), the entities are refreshed
   right away.
-- A car added to your account appears at the next update. A car that left it is
-  removed after two updates without it, about an hour.
+- The list of cars of your account is read every 6 hours (at once after an
+  error): a car added to it appears within 6 hours, and one that left it is
+  removed within 12 hours. Reload the integration to do it now. An account that
+  suddenly lists no car at all removes nothing.
+- A car Porsche cannot read becomes unavailable; the other cars keep updating.
+- When Porsche limits the requests, the next update waits: 6 hours for too many
+  sign-ins.
 - Pictures are fetched when the integration starts, then once a day until
   Porsche has some for your car.
