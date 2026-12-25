@@ -25,9 +25,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
-      - name: Build porscheconnect.zip and attach it to the release
-        working-directory: custom_components/porscheconnect
+      - name: Build myporscheconnect.zip and attach it to the release
+        working-directory: custom_components/myporscheconnect
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -36,6 +37,6 @@ jobs:
             echo "::error::Release tag $TAG, but manifest.json says version $version"
             exit 1
           fi
-          zip -r "$RUNNER_TEMP/porscheconnect.zip" . -x '*__pycache__*'
-          unzip -l "$RUNNER_TEMP/porscheconnect.zip" | grep -q ' manifest.json$'
-          gh release upload "$TAG" "$RUNNER_TEMP/porscheconnect.zip" --clobber
+          zip -r "$RUNNER_TEMP/myporscheconnect.zip" . -x '*__pycache__*'
+          unzip -l "$RUNNER_TEMP/myporscheconnect.zip" | grep -q ' manifest.json$'
+          gh release upload "$TAG" "$RUNNER_TEMP/myporscheconnect.zip" --clobber

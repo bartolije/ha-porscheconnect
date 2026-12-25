@@ -4,6 +4,7 @@ errors, stale devices go away, repair issues, and the last uncovered paths.
 
 from __future__ import annotations
 
+import hashlib
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -16,18 +17,18 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from pyporscheconnectapi.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,
 )
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import CONF_CAPTCHA_CODE, DOMAIN
+from custom_components.myporscheconnect.const import CONF_CAPTCHA_CODE, DOMAIN
 
 from .conftest import TEST_EMAIL, TEST_PASSWORD, TEST_TOKEN, _make_vehicle
 
-CONNECTION = "custom_components.porscheconnect.config_flow.Connection"
+CONNECTION = "custom_components.myporscheconnect.config_flow.Connection"
 CREDENTIALS = {CONF_EMAIL: TEST_EMAIL, CONF_PASSWORD: TEST_PASSWORD}
 
 
@@ -83,7 +84,12 @@ async def test_car_gone_for_two_refreshes_is_removed_then_set_up_again(
         identifier, mock_config_entry.entry_id
     )
 
-    mock_account.get_vehicles.return_value = []
+    other = _make_vehicle()
+    other.vin = "WP0ZZZY1ZLSA00002"
+    other.data = other.data | {"vin": other.vin}
+    mock_account.get_vehicles.return_value = [other]
+    coordinator._list_read_at = None
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     # One odd answer from Porsche does not delete anything.
@@ -91,6 +97,7 @@ async def test_car_gone_for_two_refreshes_is_removed_then_set_up_again(
         identifier, mock_config_entry.entry_id
     )
 
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert devices.async_get_device_by_identifier(
@@ -100,6 +107,7 @@ async def test_car_gone_for_two_refreshes_is_removed_then_set_up_again(
 
     # Back on the account: the library lists it as a new vehicle object.
     mock_account.get_vehicles.return_value = [_make_vehicle()]
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert devices.async_get_device_by_identifier(
@@ -120,7 +128,8 @@ async def test_inactive_connect_contract_raises_a_repair_issue(
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
     issues = ir.async_get(hass)
-    issue_id = f"connect_inactive_{mock_config_entry.entry_id}_{mock_vehicle.vin}"
+    car = hashlib.sha256(mock_vehicle.vin.encode()).hexdigest()[:12]
+    issue_id = f"connect_inactive_{mock_config_entry.entry_id}_{car}"
 
     issue = issues.async_get_issue(DOMAIN, issue_id)
     assert issue.translation_key == "connect_inactive"
@@ -158,7 +167,7 @@ async def test_diagnostics_hold_nothing_that_identifies_the_owner(
 ) -> None:
     import json
 
-    from custom_components.porscheconnect.diagnostics import (
+    from custom_components.myporscheconnect.diagnostics import (
         _mask_vin,
         async_get_config_entry_diagnostics,
     )
@@ -232,8 +241,8 @@ async def test_image_is_loaded_from_its_url(
 
 
 async def test_failed_unlock_and_switch_off_are_reported() -> None:
-    from custom_components.porscheconnect.lock import PorscheLock
-    from custom_components.porscheconnect.switch import SWITCH_TYPES, PorscheSwitch
+    from custom_components.myporscheconnect.lock import PorscheLock
+    from custom_components.myporscheconnect.switch import SWITCH_TYPES, PorscheSwitch
 
     failing = AsyncMock(side_effect=PorscheExceptionError(500))
     vehicle = SimpleNamespace(
@@ -283,7 +292,7 @@ async def test_car_without_remote_climatisation_has_no_climate_entity(
 
 
 async def test_set_temperature_without_a_temperature_sends_nothing() -> None:
-    from custom_components.porscheconnect.climate import PorscheClimate
+    from custom_components.myporscheconnect.climate import PorscheClimate
 
     vehicle = SimpleNamespace(
         vin="VIN1",
@@ -308,7 +317,7 @@ async def test_car_back_after_its_device_was_removed_by_hand_is_set_up_again(
     mock_connection_cls,
     mock_account_cls,
 ) -> None:
-    from custom_components.porscheconnect import async_remove_config_entry_device
+    from custom_components.myporscheconnect import async_remove_config_entry_device
 
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -317,7 +326,12 @@ async def test_car_back_after_its_device_was_removed_by_hand_is_set_up_again(
     devices = dr.async_get(hass)
     identifier = (DOMAIN, mock_vehicle.vin)
 
-    mock_account.get_vehicles.return_value = []
+    other = _make_vehicle()
+    other.vin = "WP0ZZZY1ZLSA00002"
+    other.data = other.data | {"vin": other.vin}
+    mock_account.get_vehicles.return_value = [other]
+    coordinator._list_read_at = None
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     device = devices.async_get_device_by_identifier(
@@ -327,6 +341,7 @@ async def test_car_back_after_its_device_was_removed_by_hand_is_set_up_again(
     devices.async_remove_device(device.id)
 
     mock_account.get_vehicles.return_value = [_make_vehicle()]
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 

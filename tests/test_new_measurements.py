@@ -12,8 +12,8 @@ from types import SimpleNamespace
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
-from custom_components.porscheconnect.sensor import _charging_rate, _outdoor_temperature
+from custom_components.myporscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.sensor import _charging_rate, _outdoor_temperature
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -235,6 +235,7 @@ async def test_charging_target_only_when_the_car_has_one(
     ("data", "expected"),
     [
         ({"CHARGING_RATE": {"chargingRate": 2.5}}, 150),
+        ({"CHARGING_RATE": {"chargingRatekmPerMin": 2.5}}, 150),
         # Panamera G3 PHEV: no chargingRate while charging, the library adds 0 km/h.
         (
             {

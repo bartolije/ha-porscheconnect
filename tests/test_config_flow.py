@@ -10,19 +10,19 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
-from pyporscheconnectapi.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheWrongCredentialsError,
 )
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import CONF_CAPTCHA_CODE, DOMAIN
+from custom_components.myporscheconnect.const import CONF_CAPTCHA_CODE, DOMAIN
 
 from .conftest import TEST_EMAIL, TEST_PASSWORD, TEST_TOKEN
 
-CONNECTION = "custom_components.porscheconnect.config_flow.Connection"
-SETUP_ENTRY = "custom_components.porscheconnect.async_setup_entry"
+CONNECTION = "custom_components.myporscheconnect.config_flow.Connection"
+SETUP_ENTRY = "custom_components.myporscheconnect.async_setup_entry"
 CREDENTIALS = {CONF_EMAIL: TEST_EMAIL, CONF_PASSWORD: TEST_PASSWORD}
 NEW_TOKEN = {"access_token": "fresh", "expires_in": 3600}
 
@@ -354,7 +354,7 @@ async def test_the_http_client_of_the_flow_is_closed_with_it(
         patch(CONNECTION, return_value=_login()),
         patch(SETUP_ENTRY, return_value=None),
         patch(
-            "custom_components.porscheconnect.config_flow.async_close_porsche_client"
+            "custom_components.myporscheconnect.config_flow.async_close_porsche_client"
         ) as close,
     ):
         await hass.config_entries.flow.async_configure(
@@ -363,6 +363,23 @@ async def test_the_http_client_of_the_flow_is_closed_with_it(
         await hass.async_block_till_done()
 
     close.assert_called_once()
+
+
+async def test_a_failed_login_does_not_leave_its_session_to_the_next(
+    hass: HomeAssistant,
+) -> None:
+    result = await _start_user_flow(hass)
+    with patch(
+        CONNECTION, return_value=_login(PorscheExceptionError("down"))
+    ) as connection:
+        for _ in range(2):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], user_input=dict(CREDENTIALS)
+            )
+
+    first, second = connection.call_args_list
+    assert first.kwargs["async_client"] is not second.kwargs["async_client"]
+    hass.config_entries.flow.async_abort(result["flow_id"])
 
 
 # -- reauthentication and reconfiguration ----------------------------------------
@@ -533,13 +550,23 @@ def test_every_flow_step_and_outcome_is_translated() -> None:
     import re
     from pathlib import Path
 
-    component = Path(__file__).parent.parent / "custom_components/porscheconnect"
+    component = Path(__file__).parent.parent / "custom_components/myporscheconnect"
     source = (component / "config_flow.py").read_text()
-    # async_step_reauth only hands over to reauth_confirm: it shows no form.
-    steps = set(re.findall(r"async def async_step_(\w+)", source)) - {"reauth"}
+    # async_step_reauth only hands over to reauth_confirm, and async_step_import
+    # takes over a pre-2.0 entry: they show no form.
+    steps = set(re.findall(r"async def async_step_(\w+)", source)) - {
+        "reauth",
+        "import",
+    }
     assert steps == {"user", "captcha", "reauth_confirm", "reconfigure"}
     errors = set(re.findall(r'errors\["base"\] = "(\w+)"', source))
-    assert errors == {"invalid_auth", "cannot_connect", "unknown"}
+    assert errors == {
+        "invalid_auth",
+        "cannot_connect",
+        "login_throttled",
+        "app_action_required",
+        "unknown",
+    }
 
     for strings in (component / "strings.json", *component.glob("translations/*.json")):
         config = json.loads(strings.read_text())["config"]
@@ -562,7 +589,7 @@ def test_translations_are_complete_and_used_keys_exist() -> None:
     import re
     from pathlib import Path
 
-    component = Path(__file__).parent.parent / "custom_components/porscheconnect"
+    component = Path(__file__).parent.parent / "custom_components/myporscheconnect"
 
     def keys(node: object, prefix: str = "") -> set[str]:
         if not isinstance(node, dict):

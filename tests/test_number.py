@@ -12,9 +12,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
-from pyporscheconnectapi.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 
-from custom_components.porscheconnect.number import NUMBER_TYPES, PorscheNumber
+from custom_components.myporscheconnect.number import NUMBER_TYPES, PorscheNumber
 
 
 def _vehicle(**overrides) -> SimpleNamespace:
@@ -27,6 +27,7 @@ def _vehicle(**overrides) -> SimpleNamespace:
         "model_name": "Taycan",
         "data": {"name": "Taycan", "modelName": "Taycan", "vin": "VIN1", "CHARGING_PROFILES": {"list": []}},
         "remote_services": remote_services,
+        "get_stored_overview": AsyncMock(),
         "has_electric_drivetrain": True,
         "has_remote_services": True,
         "charging_target": 80,

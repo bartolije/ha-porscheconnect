@@ -18,8 +18,9 @@ The current version. **Update to it before 2.0**: it prepares the move.
 2.0 moves from the `porscheconnect` domain, shared with the
 [original integration](https://github.com/CJNE/ha-porscheconnect), to its own:
 `myporscheconnect`. The two can then be installed side by side, and this one can
-be listed in the default HACS store. 2.0 only does this move, with no new
-feature, so that any problem after the update has an obvious cause.
+be listed in the default HACS store. 2.0 also brings what My Porsche 22.26.51
+shows and the integration did not: interrupt communication, the AC charging
+current limit, recall campaigns and the next service appointment.
 
 How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
@@ -27,13 +28,26 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
   (#51).
 - [x] Library 2.0.0 released under its own name, `pymyporscheconnect`, so it
   installs next to the original library.
+- [x] Library 2.1.0 released: user agent of My Porsche 22.26.51, hibernation
+  mode, AC charging current limit, after-sales.
+- [ ] Interrupt communication, the hibernation mode of My Porsche 22.26.51
+  (#68): a switch, tested on a real car before release.
+- [ ] AC charging current limit (#69), to one of the values the car accepts.
+- [ ] Recall campaigns and next service appointment (#70), from Porsche's
+  after-sales service.
 - [x] End-to-end test: entity IDs, history, devices and names kept, from 1.3.0
   and from an older version.
+- [x] Reliability: unknown rather than closed or OK without data, entities
+  added when the car reports them, one failing car keeps the others, renewed
+  sign-in kept after a failure, longer waits when Porsche limits requests,
+  fewer requests (the list of cars every 6 hours).
 - [x] Repositories detached from the original project's fork network.
 - [ ] Most installations on 1.3 (Home Assistant analytics; target 80 %), checked
   on 4 January 2027.
-- [ ] 2.0.0b1 pre-release for testers, mid-January.
-- [ ] Tested on a real installation.
+- [x] 2.0.0rc1 and rc2 pre-releases for testers, December.
+- [x] Library 2.1.1 and 2.0.0rc3: reliability and security audit fixes, 25 December.
+- [x] Tested on a real installation, updated from 1.3.0 and followed by the
+  Marketplace.
 - [ ] 2.0.0 released, by 25 January 2027.
 - [ ] Documentation split into pages: entities, actions and examples,
   troubleshooting, how it works (released with 2.0).
