@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import hashlib
 import logging
 import operator
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from functools import reduce
 from typing import Any
@@ -34,6 +36,7 @@ _LOGGER = logging.getLogger(__name__)
 SCAN_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
 
 HTTP_UNAUTHORIZED = 401
+HTTP_TOO_MANY_REQUESTS = 429
 # Mobile access disabled, account locked: Porsche will keep refusing until the
 # owner acts, so retrying is pointless.
 _HTTP_ACCOUNT_BLOCKED = (405, 423)
@@ -41,6 +44,13 @@ _HTTP_ACCOUNT_BLOCKED = (405, 423)
 # Picture locations are cosmetic: when the API has none for a car, ask again
 # once a day rather than on every refresh of a rate-limited API.
 _PICTURE_RETRY_INTERVAL = timedelta(days=1)
+
+# The list only tells that a car was added or left: read again every 6 hours,
+# and at once after a failure.
+_VEHICLE_LIST_INTERVAL = timedelta(hours=6)
+
+# Auth0 is throttling the logins: each new try keeps it throttling (seconds).
+_LOGIN_THROTTLED_RETRY = 6 * 3600
 
 # Recalls and service appointments change rarely: asked for every 6 hours.
 _AFTER_SALES_INTERVAL = timedelta(hours=6)
@@ -69,6 +79,14 @@ def _is_auth_error(exc: PorscheExceptionError) -> bool:
     if isinstance(exc, (PorscheWrongCredentialsError, PorscheCaptchaRequiredError)):
         return True
     return _error_code(exc) == HTTP_UNAUTHORIZED
+
+
+def _concerns_account(exc: PorscheExceptionError) -> bool:
+    """Return True if the error is about the account, not about one car."""
+    return _is_auth_error(exc) or _error_code(exc) in (
+        HTTP_TOO_MANY_REQUESTS,
+        *_HTTP_ACCOUNT_BLOCKED,
+    )
 
 
 def get_from_dict(datadict: dict[str, Any] | None, keystring: str) -> Any:
@@ -157,6 +175,13 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
         self._seen_vehicles: dict[str, PorscheVehicle] = {}
         self._picture_attempts: dict[str, datetime] = {}
         self._missed_refreshes: dict[str, int] = {}
+        # Every car of the account at the last reading of the list.
+        self._listed: list[PorscheVehicle] = []
+        self._list_read_at: datetime | None = None
+        # Cars read at least once, and those the last refresh could not read.
+        self._loaded_vins: set[str] = set()
+        self.failed_vins: set[str] = set()
+        self._saved_token = config_entry.data.get(CONF_ACCESS_TOKEN)
         self._capabilities_read: set[str] = set()
         # Per VIN: {"recalls": [...], "appointments": [...]}; empty until read.
         self.after_sales: dict[str, dict[str, list[dict[str, Any]]]] = {}
@@ -195,11 +220,12 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
 
     async def _async_fetch_capabilities(self, vehicle: PorscheVehicle) -> None:
         """Read the capabilities once, for the AC current limits; best-effort."""
-        self._capabilities_read.add(vehicle.vin)
         try:
             await vehicle.get_capabilities()
         except PorscheExceptionError as exc:
             _LOGGER.debug("Could not fetch capabilities for %s: %s", vehicle.vin, exc)
+        else:
+            self._capabilities_read.add(vehicle.vin)
 
     async def _async_fetch_after_sales(self) -> None:
         """Read recalls and service appointments; best-effort, like the pictures."""
@@ -245,18 +271,17 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
             for vehicle in self.vehicles
         }
 
-    async def _async_refresh_extras(self, vehicle: PorscheVehicle) -> None:
-        """Fetch what a car needs besides its overview, when due."""
+    async def _async_refresh_extras(self, vehicles: list[PorscheVehicle]) -> None:
+        """Fetch what nothing waits for: the pictures and the after-sales."""
         # Pictures are cosmetic and best-effort: fetched at setup, then once a
         # day while still empty; the image platform adds the entities once they
         # appear.
-        if self._picture_retry_due(vehicle):
-            await self._async_fetch_pictures(vehicle)
-        if (
-            vehicle.ac_charging_current_limit is not None
-            and vehicle.vin not in self._capabilities_read
-        ):
-            await self._async_fetch_capabilities(vehicle)
+        for vehicle in vehicles:
+            if self._picture_retry_due(vehicle):
+                await self._async_fetch_pictures(vehicle)
+        if self._after_sales_due():
+            await self._async_fetch_after_sales()
+        self.async_update_listeners()
 
     def _after_sales_due(self) -> bool:
         """Return True if recalls and appointments should be read again."""
@@ -270,6 +295,16 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
         last = self._picture_attempts.get(vehicle.vin)
         return last is None or dt_util.utcnow() - last >= _PICTURE_RETRY_INTERVAL
 
+    def _vehicle_list_due(self) -> bool:
+        """Return True if the list of the account should be read again."""
+        return (
+            not self._listed
+            or bool(self.failed_vins)
+            or not self.last_update_success
+            or self._list_read_at is None
+            or dt_util.utcnow() - self._list_read_at >= _VEHICLE_LIST_INTERVAL
+        )
+
     async def _async_refresh_vehicle_list(self) -> None:
         """Follow the account: add newly paired cars, drop the ones that left."""
         # get_vehicles(force_init=True) appends to the list the account holds.
@@ -277,8 +312,48 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
         listed = await self.controller.get_vehicles(force_init=True)
         for vehicle in listed:
             self._seen_vehicles.setdefault(vehicle.vin, vehicle)
-        self.vehicles = [self._seen_vehicles[vehicle.vin] for vehicle in listed]
-        self._async_remove_stale_devices({vehicle.vin for vehicle in listed})
+        self._listed = [self._seen_vehicles[vehicle.vin] for vehicle in listed]
+        # An account that suddenly lists no car at all is more likely a fault of
+        # Porsche than every car sold at once: nothing is removed then.
+        if listed:
+            self._async_remove_stale_devices({vehicle.vin for vehicle in listed})
+        else:
+            self._missed_refreshes = {}
+        self._list_read_at = dt_util.utcnow()
+
+    async def _async_refresh_vehicles(self) -> None:
+        """Read every car; one that fails must not take the others with it."""
+        loaded: list[PorscheVehicle] = []
+        failed: dict[str, PorscheExceptionError] = {}
+        for vehicle in self._listed:
+            try:
+                await vehicle.get_stored_overview()
+            except PorscheExceptionError as exc:
+                if _concerns_account(exc):
+                    raise
+                failed[vehicle.vin] = exc
+                if vehicle.vin not in self.failed_vins:
+                    _LOGGER.warning(
+                        "Could not read %s: %s",
+                        vehicle.data.get("name") or vehicle.model_name,
+                        exc,
+                    )
+                # Never read: nothing to build its entities from yet.
+                if vehicle.vin not in self._loaded_vins:
+                    continue
+            else:
+                self._loaded_vins.add(vehicle.vin)
+                self._async_update_contract_issue(vehicle)
+                if (
+                    vehicle.ac_charging_current_limit is not None
+                    and vehicle.vin not in self._capabilities_read
+                ):
+                    await self._async_fetch_capabilities(vehicle)
+            loaded.append(vehicle)
+        if failed and len(failed) == len(self._listed):
+            raise next(iter(failed.values()))
+        self.vehicles = loaded
+        self.failed_vins = set(failed)
 
     @callback
     def _async_remove_stale_devices(self, listed_vins: set[str]) -> None:
@@ -305,11 +380,16 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
     def async_forget_vehicle(self, vin: str) -> None:
         """Forget a car whose device is removed; back later, it is set up again."""
         self._seen_vehicles.pop(vin, None)
+        self._loaded_vins.discard(vin)
+        self._capabilities_read.discard(vin)
+        self._list_read_at = None
         ir.async_delete_issue(self.hass, DOMAIN, self._contract_issue_id(vin))
 
     def _contract_issue_id(self, vin: str) -> str:
         """Return the issue of one car of this entry."""
-        return f"connect_inactive_{self.config_entry.entry_id}_{vin}"
+        # Home Assistant adds the issues to the diagnostics file: no VIN here.
+        car = hashlib.sha256(vin.encode()).hexdigest()[:12]
+        return f"connect_inactive_{self.config_entry.entry_id}_{car}"
 
     @callback
     def _async_update_contract_issue(self, vehicle: PorscheVehicle) -> None:
@@ -337,23 +417,47 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
             },
         )
 
+    @callback
+    def async_save_new_token(self) -> None:
+        """Store the token if it changed, so that a restart does not log in again."""
+        token = self.controller.connection.token
+        if (
+            isinstance(token, dict)
+            and token.get("access_token")
+            and token != self._saved_token
+        ):
+            # A copy: the library updates its own token in place.
+            self._saved_token = copy.deepcopy(token)
+            async_save_token(self.hass, self.config_entry, self._saved_token)
+
+    @asynccontextmanager
+    async def async_command(self) -> AsyncIterator[None]:
+        """Run a command: it can renew the token, kept whatever the outcome."""
+        try:
+            yield
+        finally:
+            self.async_save_new_token()
+
     async def _async_update_data(self) -> None:
         """Fetch data from API endpoint."""
         try:
             async with asyncio.timeout(_UPDATE_TIMEOUT):
-                await self._async_refresh_vehicle_list()
-                for vehicle in self.vehicles:
-                    await vehicle.get_stored_overview()
-                    self._async_update_contract_issue(vehicle)
-                    await self._async_refresh_extras(vehicle)
-            if self._after_sales_due():
-                await self._async_fetch_after_sales()
+                if self._vehicle_list_due():
+                    await self._async_refresh_vehicle_list()
+                await self._async_refresh_vehicles()
+            # Out of the way of the start of Home Assistant.
+            self.config_entry.async_create_background_task(
+                self.hass,
+                self._async_refresh_extras(self.vehicles),
+                f"{DOMAIN}_extras",
+            )
 
         except PorscheLoginThrottledError as exc:
-            # Too many logins: the password is fine, try again at the next refresh.
+            # Too many logins: the password is fine, wait for the block to lift.
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="login_throttled",
+                retry_after=_LOGIN_THROTTLED_RETRY,
             ) from exc
         except PorscheExceptionError as exc:
             if _is_auth_error(exc):
@@ -368,25 +472,23 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator[None]):
                     translation_key="account_blocked",
                     translation_placeholders={"error": str(exc)},
                 ) from exc
+            retry_after = None
+            if _error_code(exc) == HTTP_TOO_MANY_REQUESTS:
+                # Libraries after 2.1.0 pass Porsche's Retry-After on.
+                retry_after = max(
+                    getattr(exc, "retry_after", None) or 0, DEFAULT_SCAN_INTERVAL
+                )
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="update_failed",
                 translation_placeholders={"error": str(exc)},
+                retry_after=retry_after,
             ) from exc
         except TimeoutError as exc:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="update_timeout",
             ) from exc
-        else:
-            # Only persist the token when it actually changed — the refresh
-            # rotates it occasionally, but most cycles reuse the same one and an
-            # unconditional write churns the config entry storage every poll.
-            current_token = self.controller.token
-            stored_token = self.config_entry.data.get(CONF_ACCESS_TOKEN)
-            if current_token and current_token != stored_token:
-                async_save_token(
-                    hass=self.hass,
-                    config_entry=self.config_entry,
-                    access_token=copy.deepcopy(current_token),
-                )
+        finally:
+            # Also after a failure: a renewed token must not be lost.
+            self.async_save_new_token()

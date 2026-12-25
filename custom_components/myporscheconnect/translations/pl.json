@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Nie udało się nawiązać połączenia",
       "invalid_auth": "Nieprawidłowe dane uwierzytelniające",
+      "login_throttled": "Porsche ogranicza liczbę prób logowania. Odczekaj kilka godzin przed ponowną próbą.",
       "unknown": "Nieoczekiwany błąd"
     },
     "step": {
@@ -408,7 +409,7 @@
       "message": "Porsche nie odpowiedziało na żądanie: {error}"
     },
     "login_throttled": {
-      "message": "Porsche ogranicza liczbę prób logowania. Ponowna próba nastąpi przy kolejnym odświeżeniu."
+      "message": "Porsche ogranicza liczbę prób logowania; kolejna próba za 6 godzin. Załaduj integrację ponownie, aby spróbować wcześniej."
     },
     "update_timeout": {
       "message": "Przekroczono czas oczekiwania na odpowiedź Porsche."

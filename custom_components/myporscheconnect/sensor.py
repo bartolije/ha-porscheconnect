@@ -36,7 +36,7 @@ from .coordinator import (
     has_charging_target,
     has_measurement,
 )
-from .entity import PorscheBaseEntity
+from .entity import PorscheBaseEntity, async_add_described_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -745,12 +745,11 @@ async def async_setup_entry(
     """Set up the sensors from config entry."""
     coordinator: PorscheConnectDataUpdateCoordinator = config_entry.runtime_data
 
-    known_vins: dict[str, object] = {}
     known_after_sales: dict[str, object] = {}
 
     @callback
     def _async_add_entities() -> None:
-        new_entities: list[SensorEntity] = []
+        new_entities: list[PorscheAfterSalesSensor] = []
         for vehicle in coordinator.vehicles:
             # Recalls and appointments arrive once the after-sales API answered,
             # possibly after the car's other sensors.
@@ -763,17 +762,12 @@ async def async_setup_entry(
                     PorscheAfterSalesSensor(coordinator, vehicle, description)
                     for description in AFTER_SALES_SENSOR_TYPES
                 )
-            if known_vins.get(vehicle.vin) is vehicle:
-                continue
-            known_vins[vehicle.vin] = vehicle
-            new_entities.extend(
-                PorscheSensor(coordinator, vehicle, description)
-                for description in SENSOR_TYPES
-                if description.is_available(vehicle)
-            )
         if new_entities:
             async_add_entities(new_entities)
 
+    async_add_described_entities(
+        config_entry, async_add_entities, SENSOR_TYPES, PorscheSensor
+    )
     _async_add_entities()
     config_entry.async_on_unload(coordinator.async_add_listener(_async_add_entities))
 

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pymyporscheconnect.exceptions import PorscheExceptionError
@@ -18,7 +18,7 @@ from .coordinator import (
     PorscheConnectConfigEntry,
     PorscheConnectDataUpdateCoordinator,
 )
-from .entity import PorscheBaseEntity
+from .entity import PorscheBaseEntity, async_add_described_entities
 from .services import resolve_climate_zone_kwargs
 
 # One command at a time: the car handles them in sequence.
@@ -76,27 +76,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the Porsche switch from config entry."""
-    coordinator: PorscheConnectDataUpdateCoordinator = config_entry.runtime_data
-
-    known_vins: dict[str, object] = {}
-
-    @callback
-    def _async_add_entities() -> None:
-        new_entities: list[PorscheSwitch] = []
-        for vehicle in coordinator.vehicles:
-            if known_vins.get(vehicle.vin) is vehicle:
-                continue
-            known_vins[vehicle.vin] = vehicle
-            new_entities.extend(
-                PorscheSwitch(coordinator, vehicle, description)
-                for description in SWITCH_TYPES
-                if description.is_available(vehicle)
-            )
-        if new_entities:
-            async_add_entities(new_entities)
-
-    _async_add_entities()
-    config_entry.async_on_unload(coordinator.async_add_listener(_async_add_entities))
+    async_add_described_entities(
+        config_entry, async_add_entities, SWITCH_TYPES, PorscheSwitch
+    )
 
 
 class PorscheSwitch(PorscheBaseEntity, SwitchEntity):
@@ -123,7 +105,8 @@ class PorscheSwitch(PorscheBaseEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
         try:
-            await self.entity_description.remote_service_on(self.vehicle)
+            async with self.coordinator.async_command():
+                await self.entity_description.remote_service_on(self.vehicle)
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -140,7 +123,8 @@ class PorscheSwitch(PorscheBaseEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         try:
-            await self.entity_description.remote_service_off(self.vehicle)
+            async with self.coordinator.async_command():
+                await self.entity_description.remote_service_off(self.vehicle)
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

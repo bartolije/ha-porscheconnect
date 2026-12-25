@@ -22,7 +22,7 @@ from .coordinator import (
     PorscheConnectDataUpdateCoordinator,
     has_measurement,
 )
-from .entity import PorscheBaseEntity
+from .entity import PorscheBaseEntity, async_add_described_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class PorscheBinarySensorEntityDescription(BinarySensorEntityDescription):
 
     measurement_node: str | None = None
     measurement_leaf: str | None = None
-    value_fn: Callable[[PorscheVehicle], bool] | None = None
+    value_fn: Callable[[PorscheVehicle], bool | None] | None = None
     attr_fn: Callable[[PorscheVehicle], dict[str, Any] | None] | None = None
     is_available: Callable[[PorscheVehicle], bool] = lambda v: v.has_porsche_connect
 
@@ -49,8 +49,28 @@ def _cluster_alerts(v: PorscheVehicle) -> dict[str, list[str]]:
     }
 
 
-def _cluster_problem(v: PorscheVehicle) -> bool:
+# A car that sends nothing (privacy mode, communication interrupted) is unknown,
+# never "closed" or "OK".
+def _any_open(v: PorscheVehicle) -> bool | None:
+    """Return True if a door or a lid is open."""
+    return not v.vehicle_closed if v.doors_and_lids else None
+
+
+def _tire_problem(v: PorscheVehicle) -> bool | None:
+    """Return True if a tire pressure is out of tolerance."""
+    readings = (v.tire_pressures or {}).values()
+    if not any(
+        isinstance(tire, dict) and tire.get("differenceBar") is not None
+        for tire in readings
+    ):
+        return None
+    return not v.tire_pressure_status
+
+
+def _cluster_problem(v: PorscheVehicle) -> bool | None:
     """Return True when the dashboard shows a warning or a critical alert."""
+    if "INSTRUMENT_CLUSTER_ALERTS" not in v.data:
+        return None
     alerts = _cluster_alerts(v)
     return bool(alerts["warnings"] or alerts["criticals"])
 
@@ -112,14 +132,14 @@ SENSOR_TYPES: list[PorscheBinarySensorEntityDescription] = [
     PorscheBinarySensorEntityDescription(
         key="doors_and_lids",
         translation_key="doors_and_lids",
-        value_fn=lambda v: not v.vehicle_closed,
+        value_fn=_any_open,
         attr_fn=lambda v: v.doors_and_lids,
         device_class=BinarySensorDeviceClass.OPENING,
     ),
     PorscheBinarySensorEntityDescription(
         key="tire_pressure_status",
         translation_key="tire_pressure_status",
-        value_fn=lambda v: not v.tire_pressure_status,
+        value_fn=_tire_problem,
         attr_fn=lambda v: v.tire_pressures,
         is_available=lambda v: v.has_tire_pressure_monitoring,
         device_class=BinarySensorDeviceClass.PROBLEM,
@@ -233,27 +253,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors from config entry."""
-    coordinator: PorscheConnectDataUpdateCoordinator = config_entry.runtime_data
-
-    known_vins: dict[str, object] = {}
-
-    @callback
-    def _async_add_entities() -> None:
-        new_entities: list[PorscheBinarySensor] = []
-        for vehicle in coordinator.vehicles:
-            if known_vins.get(vehicle.vin) is vehicle:
-                continue
-            known_vins[vehicle.vin] = vehicle
-            new_entities.extend(
-                PorscheBinarySensor(coordinator, vehicle, description)
-                for description in SENSOR_TYPES
-                if description.is_available(vehicle)
-            )
-        if new_entities:
-            async_add_entities(new_entities)
-
-    _async_add_entities()
-    config_entry.async_on_unload(coordinator.async_add_listener(_async_add_entities))
+    async_add_described_entities(
+        config_entry, async_add_entities, SENSOR_TYPES, PorscheBinarySensor
+    )
 
 
 class PorscheBinarySensor(PorscheBaseEntity, BinarySensorEntity):

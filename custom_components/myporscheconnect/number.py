@@ -14,7 +14,7 @@ from homeassistant.components.number import (
     NumberMode,
 )
 from homeassistant.const import PERCENTAGE, UnitOfElectricCurrent
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pymyporscheconnect.exceptions import PorscheExceptionError
@@ -27,7 +27,7 @@ from .coordinator import (
     ac_current_limits,
     has_charging_target,
 )
-from .entity import PorscheBaseEntity
+from .entity import PorscheBaseEntity, async_add_described_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,6 +46,16 @@ class PorscheNumberEntityDescription(NumberEntityDescription):
     allowed_fn: Callable[[PorscheVehicle], list[int]] | None = None
 
 
+async def _async_set_target_soc(vehicle: PorscheVehicle, value: float) -> None:
+    """Set the target on what the car holds now.
+
+    The whole list of charging profiles is sent back: a stale copy would undo
+    what was changed in the Porsche app since the last refresh.
+    """
+    await vehicle.get_stored_overview()
+    await vehicle.remote_services.set_target_soc(target_soc=int(value))
+
+
 NUMBER_TYPES: list[PorscheNumberEntityDescription] = [
     PorscheNumberEntityDescription(
         key="target_soc",
@@ -58,9 +68,7 @@ NUMBER_TYPES: list[PorscheNumberEntityDescription] = [
         native_step=5.0,
         mode=NumberMode.SLIDER,
         value_fn=lambda v: v.charging_target,
-        remote_service=lambda v, o: v.remote_services.set_target_soc(
-            target_soc=int(o),
-        ),
+        remote_service=_async_set_target_soc,
     ),
     PorscheNumberEntityDescription(
         key="ac_charging_current_limit",
@@ -85,27 +93,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the Porsche number from config entry."""
-    coordinator: PorscheConnectDataUpdateCoordinator = config_entry.runtime_data
-
-    known_vins: dict[str, object] = {}
-
-    @callback
-    def _async_add_entities() -> None:
-        new_entities: list[PorscheNumber] = []
-        for vehicle in coordinator.vehicles:
-            if known_vins.get(vehicle.vin) is vehicle:
-                continue
-            known_vins[vehicle.vin] = vehicle
-            new_entities.extend(
-                PorscheNumber(coordinator, vehicle, description)
-                for description in NUMBER_TYPES
-                if description.is_available(vehicle)
-            )
-        if new_entities:
-            async_add_entities(new_entities)
-
-    _async_add_entities()
-    config_entry.async_on_unload(coordinator.async_add_listener(_async_add_entities))
+    async_add_described_entities(
+        config_entry, async_add_entities, NUMBER_TYPES, PorscheNumber
+    )
 
 
 class PorscheNumber(PorscheBaseEntity, NumberEntity):
@@ -156,7 +146,8 @@ class PorscheNumber(PorscheBaseEntity, NumberEntity):
             value,
         )
         try:
-            await self.entity_description.remote_service(self.vehicle, value)
+            async with self.coordinator.async_command():
+                await self.entity_description.remote_service(self.vehicle, value)
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

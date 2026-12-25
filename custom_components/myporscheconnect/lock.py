@@ -73,7 +73,8 @@ class PorscheLock(PorscheBaseEntity, LockEntity):
     async def async_lock(self, **kwargs: Any) -> None:
         """Lock the vehicle."""
         try:
-            await self.vehicle.remote_services.lock_vehicle()
+            async with self.coordinator.async_command():
+                await self.vehicle.remote_services.lock_vehicle()
         except PorscheExceptionError as ex:
             self._attr_is_locked = None
             self.async_write_ha_state()
@@ -105,7 +106,8 @@ class PorscheLock(PorscheBaseEntity, LockEntity):
             )
         if pin:
             try:
-                await self.vehicle.remote_services.unlock_vehicle(pin)
+                async with self.coordinator.async_command():
+                    await self.vehicle.remote_services.unlock_vehicle(pin)
             except PorscheExceptionError as ex:
                 self._attr_is_locked = None
                 self.async_write_ha_state()

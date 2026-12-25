@@ -19,7 +19,10 @@ from pymyporscheconnect.exceptions import PorscheExceptionError
 from pymyporscheconnect.vehicle import PorscheVehicle
 
 from .const import DOMAIN, LEGACY_DOMAIN
-from .coordinator import PorscheConnectConfigEntry
+from .coordinator import (
+    PorscheConnectConfigEntry,
+    PorscheConnectDataUpdateCoordinator,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -111,7 +114,7 @@ SERVICE_CLIMATISATION_STOP = "climatisation_stop"
 
 def _resolve_vehicle(
     hass: HomeAssistant, service_call_data: Mapping[str, Any]
-) -> PorscheVehicle:
+) -> tuple[PorscheConnectDataUpdateCoordinator, PorscheVehicle]:
     """Resolve a PorscheVehicle from the device id given in service data.
 
     Services are domain-global, so we have to map the device back to its
@@ -137,14 +140,10 @@ def _resolve_vehicle(
     }
 
     entry: PorscheConnectConfigEntry | None = config_entry
-    vehicles = (
-        entry.runtime_data.vehicles
-        if entry is not None and entry.state is ConfigEntryState.LOADED
-        else []
-    )
-    for vehicle in vehicles:
-        if vehicle.vin in porsche_vins:
-            return vehicle
+    if entry is not None and entry.state is ConfigEntryState.LOADED:
+        for vehicle in entry.runtime_data.vehicles:
+            if vehicle.vin in porsche_vins:
+                return entry.runtime_data, vehicle
 
     raise ServiceValidationError(
         translation_domain=DOMAIN,
@@ -165,7 +164,7 @@ def async_setup_services(hass: HomeAssistant, domain: str = DOMAIN) -> None:
     async def climatisation_start(service_call: ServiceCall) -> None:
         """Start climatisation."""
         temperature: float | None = service_call.data.get(ATTR_TEMPERATURE)
-        vehicle = _resolve_vehicle(hass, service_call.data)
+        coordinator, vehicle = _resolve_vehicle(hass, service_call.data)
 
         if not vehicle.has_remote_climatisation:
             raise ServiceValidationError(
@@ -186,12 +185,13 @@ def async_setup_services(hass: HomeAssistant, domain: str = DOMAIN) -> None:
             temperature,
         )
         try:
-            await vehicle.remote_services.climatise_on(
-                target_temperature=293.15
-                if temperature is None
-                else temperature + 273.15,
-                **zone_kwargs,
-            )
+            async with coordinator.async_command():
+                await vehicle.remote_services.climatise_on(
+                    target_temperature=293.15
+                    if temperature is None
+                    else temperature + 273.15,
+                    **zone_kwargs,
+                )
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -210,7 +210,7 @@ def async_setup_services(hass: HomeAssistant, domain: str = DOMAIN) -> None:
         no zones, no temperature. So this service takes only the vehicle
         device id.
         """
-        vehicle = _resolve_vehicle(hass, service_call.data)
+        coordinator, vehicle = _resolve_vehicle(hass, service_call.data)
 
         if not vehicle.has_remote_climatisation:
             raise ServiceValidationError(
@@ -221,7 +221,8 @@ def async_setup_services(hass: HomeAssistant, domain: str = DOMAIN) -> None:
 
         LOGGER.debug("Stopping climatisation on %s", vehicle.vin)
         try:
-            await vehicle.remote_services.climatise_off()
+            async with coordinator.async_command():
+                await vehicle.remote_services.climatise_off()
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

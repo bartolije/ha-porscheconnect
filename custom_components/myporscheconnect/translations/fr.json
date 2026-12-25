@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Échec de la connexion",
       "invalid_auth": "Authentification invalide",
+      "login_throttled": "Porsche limite les tentatives de connexion. Attendez quelques heures avant de réessayer.",
       "unknown": "Erreur inattendue"
     },
     "step": {
@@ -408,7 +409,7 @@
       "message": "Porsche n'a pas répondu à la demande : {error}"
     },
     "login_throttled": {
-      "message": "Porsche limite les tentatives de connexion ; nouvel essai à la prochaine actualisation."
+      "message": "Porsche limite les tentatives de connexion ; nouvel essai dans 6 heures. Rechargez l'intégration pour essayer plus tôt."
     },
     "update_timeout": {
       "message": "Porsche a mis trop de temps à répondre."

@@ -27,6 +27,7 @@ def _vehicle(**overrides) -> SimpleNamespace:
         "model_name": "Taycan",
         "data": {"name": "Taycan", "modelName": "Taycan", "vin": "VIN1", "CHARGING_PROFILES": {"list": []}},
         "remote_services": remote_services,
+        "get_stored_overview": AsyncMock(),
         "has_electric_drivetrain": True,
         "has_remote_services": True,
         "charging_target": 80,

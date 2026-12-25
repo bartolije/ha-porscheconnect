@@ -105,7 +105,7 @@ async def test_coordinator_persists_token_only_when_changed(
     mock_config_entry.add_to_hass(hass)
 
     account = MagicMock()
-    account.token = {"access_token": "abc123", "expires_in": 3600}
+    account.connection.token = {"access_token": "abc123", "expires_in": 3600}
     account.get_vehicles = AsyncMock(return_value=[mock_vehicle])
 
     with (
@@ -125,7 +125,7 @@ async def test_coordinator_persists_token_only_when_changed(
             save.assert_not_called()
 
         # Token rotated → persisted exactly once.
-        account.token = {"access_token": "rotated", "expires_in": 3600}
+        account.connection.token = {"access_token": "rotated", "expires_in": 3600}
         with patch("custom_components.myporscheconnect.coordinator.async_save_token") as save:
             await coordinator._async_update_data()
             save.assert_called_once()
@@ -234,6 +234,7 @@ async def test_vehicle_added_to_account_gets_entities_without_reload(
 
     other = _second_vehicle(mock_vehicle)
     mock_account.get_vehicles.return_value = [mock_vehicle, other]
+    mock_config_entry.runtime_data._list_read_at = None
     coordinator = mock_config_entry.runtime_data
     await coordinator.async_refresh()
     await hass.async_block_till_done()
@@ -275,6 +276,7 @@ async def test_vehicle_removed_from_account_goes_unavailable_and_comes_back(
     assert not await async_remove_config_entry_device(hass, mock_config_entry, device)
 
     mock_account.get_vehicles.return_value = []
+    mock_config_entry.runtime_data._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
@@ -282,6 +284,7 @@ async def test_vehicle_removed_from_account_goes_unavailable_and_comes_back(
 
     # Back on the account: the entities follow the same vehicle object again.
     mock_account.get_vehicles.return_value = [mock_vehicle]
+    mock_config_entry.runtime_data._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert coordinator.vehicles[0] is mock_vehicle

@@ -53,8 +53,8 @@ def _make_vehicle() -> SimpleNamespace:
     vehicle.capabilities = {}
     vehicle.vehicle_locked = True
     vehicle.vehicle_closed = True
-    vehicle.doors_and_lids = {}
-    vehicle.tire_pressures = {}
+    vehicle.doors_and_lids = {"OPEN_STATE_DOOR_FRONT_LEFT": "Closed"}
+    vehicle.tire_pressures = {"frontLeftTire": {"differenceBar": 0.0}}
     vehicle.tire_pressure_status = True
     vehicle.charging_target = 80
     vehicle.remote_climatise_on = False
@@ -91,6 +91,7 @@ def mock_account(mock_vehicle) -> MagicMock:
     """A mocked `PorscheConnectAccount` returning one vehicle."""
     account = MagicMock()
     account.token = TEST_TOKEN
+    account.connection.token = TEST_TOKEN
     account.get_vehicles = AsyncMock(return_value=[mock_vehicle])
     account.get_recall_campaigns = AsyncMock(return_value=[])
     account.get_service_appointments = AsyncMock(return_value=[])

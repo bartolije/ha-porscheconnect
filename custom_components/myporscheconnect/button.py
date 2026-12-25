@@ -8,7 +8,7 @@ from typing import Any
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pymyporscheconnect.exceptions import PorscheExceptionError
@@ -19,7 +19,7 @@ from .coordinator import (
     PorscheConnectConfigEntry,
     PorscheConnectDataUpdateCoordinator,
 )
-from .entity import PorscheBaseEntity
+from .entity import PorscheBaseEntity, async_add_described_entities
 
 # One command at a time: the car handles them in sequence.
 PARALLEL_UPDATES = 1
@@ -59,27 +59,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the Porsche buttons from config entry."""
-    coordinator: PorscheConnectDataUpdateCoordinator = config_entry.runtime_data
-
-    known_vins: dict[str, object] = {}
-
-    @callback
-    def _async_add_entities() -> None:
-        new_entities: list[PorscheButton] = []
-        for vehicle in coordinator.vehicles:
-            if known_vins.get(vehicle.vin) is vehicle:
-                continue
-            known_vins[vehicle.vin] = vehicle
-            new_entities.extend(
-                PorscheButton(coordinator, vehicle, description)
-                for description in BUTTON_TYPES
-                if description.is_available(vehicle)
-            )
-        if new_entities:
-            async_add_entities(new_entities)
-
-    _async_add_entities()
-    config_entry.async_on_unload(coordinator.async_add_listener(_async_add_entities))
+    async_add_described_entities(
+        config_entry, async_add_entities, BUTTON_TYPES, PorscheButton
+    )
 
 
 class PorscheButton(PorscheBaseEntity, ButtonEntity):
@@ -101,7 +83,8 @@ class PorscheButton(PorscheBaseEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Press the button."""
         try:
-            await self.entity_description.remote_function(self.vehicle)
+            async with self.coordinator.async_command():
+                await self.entity_description.remote_function(self.vehicle)
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
