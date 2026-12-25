@@ -86,7 +86,8 @@ class PorscheLock(PorscheBaseEntity, LockEntity):
                     "error": str(ex),
                 },
             ) from ex
-        finally:
+        # Success only: an update would overwrite "unknown" with the old state.
+        else:
             self.coordinator.async_update_listeners()
 
     async def async_unlock(self, **kwargs: Any) -> None:
@@ -119,7 +120,7 @@ class PorscheLock(PorscheBaseEntity, LockEntity):
                         "error": str(ex),
                     },
                 ) from ex
-            finally:
+            else:
                 self.coordinator.async_update_listeners()
         else:
             raise ServiceValidationError(

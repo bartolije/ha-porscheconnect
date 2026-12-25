@@ -139,12 +139,14 @@ def _charging_power(v: PorscheVehicle) -> float | None:
 
 
 def _charging_rate(v: PorscheVehicle) -> float | None:
-    """Return CHARGING_RATE.chargingRate (km per minute) in km/h.
+    """Return the charging rate, sent in km per minute, in km/h.
 
     The library fills in 0 km/h when the car leaves the field out, but a Panamera
     G3 plug-in hybrid never sends it, even while charging: unknown, not 0.
     """
-    rate = (v.data.get("CHARGING_RATE") or {}).get("chargingRate")
+    charging = v.data.get("CHARGING_RATE") or {}
+    # chargingRate is the name of older payloads.
+    rate = charging.get("chargingRatekmPerMin", charging.get("chargingRate"))
     if isinstance(rate, (int, float)):
         return rate * 60
     # charging_soc_not_reachable can come with power still flowing.

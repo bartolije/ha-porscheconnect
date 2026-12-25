@@ -235,6 +235,7 @@ async def test_charging_target_only_when_the_car_has_one(
     ("data", "expected"),
     [
         ({"CHARGING_RATE": {"chargingRate": 2.5}}, 150),
+        ({"CHARGING_RATE": {"chargingRatekmPerMin": 2.5}}, 150),
         # Panamera G3 PHEV: no chargingRate while charging, the library adds 0 km/h.
         (
             {
