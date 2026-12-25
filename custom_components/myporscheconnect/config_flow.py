@@ -29,6 +29,7 @@ from homeassistant.helpers.selector import (
 )
 from pymyporscheconnect.connection import Connection
 from pymyporscheconnect.exceptions import (
+    PorscheAuthActionRequiredError,
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
     PorscheLoginThrottledError,
@@ -88,8 +89,8 @@ async def async_login(
     """Log in to Porsche and return the token.
 
     With a captcha and the code the user read, resume the login it interrupted.
-    Raises CaptchaRequired, LoginThrottled, InvalidAuth or CannotConnect;
-    anything else is a bug and is left to the caller.
+    Raises CaptchaRequired, LoginThrottled, ActionRequired, InvalidAuth or
+    CannotConnect; anything else is a bug and is left to the caller.
     """
     resumed = captcha if captcha_code else None
     try:
@@ -110,6 +111,8 @@ async def async_login(
     except PorscheLoginThrottledError as err:
         # Before wrong credentials, its parent: the password may well be right.
         raise LoginThrottled from err
+    except PorscheAuthActionRequiredError as err:
+        raise ActionRequired from err
     except PorscheWrongCredentialsError as err:
         raise InvalidAuth from err
     except PorscheExceptionError as err:
@@ -241,6 +244,8 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
             return self._async_show_captcha_form()
         except LoginThrottled:
             errors["base"] = "login_throttled"
+        except ActionRequired:
+            errors["base"] = "app_action_required"
         except InvalidAuth:
             errors["base"] = "invalid_auth"
         except CannotConnect:
@@ -330,6 +335,10 @@ class CannotConnect(exceptions.HomeAssistantError):
 
 class LoginThrottled(exceptions.HomeAssistantError):
     """Porsche is limiting the login attempts."""
+
+
+class ActionRequired(exceptions.HomeAssistantError):
+    """Porsche shows a screen only the user can answer."""
 
 
 class InvalidAuth(exceptions.HomeAssistantError):

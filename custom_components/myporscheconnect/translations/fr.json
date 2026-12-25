@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Échec de la connexion",
       "invalid_auth": "Authentification invalide",
+      "app_action_required": "Porsche demande d'abord une confirmation (double authentification, conditions ou e-mail). Connectez-vous une fois avec l'application My Porsche, puis réessayez.",
       "login_throttled": "Porsche limite les tentatives de connexion. Attendez quelques heures avant de réessayer.",
       "unknown": "Erreur inattendue"
     },

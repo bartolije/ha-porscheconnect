@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -13,6 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.loader import IntegrationNotFound
 from pymyporscheconnect.exceptions import (
+    PorscheAuthActionRequiredError,
     PorscheExceptionError,
     PorscheLoginThrottledError,
 )
@@ -259,3 +261,18 @@ async def test_take_over_when_the_old_folder_is_gone(hass: HomeAssistant) -> Non
     moved = registry.async_get(entity.entity_id)
     assert (moved.platform, moved.config_entry_id) == (DOMAIN, new.entry_id)
     assert hass.config_entries.async_get_entry(old.entry_id) is None
+
+
+async def test_a_screen_for_the_user_is_not_reported_as_a_bad_password(
+    hass: HomeAssistant, mock_connection_cls: Any
+) -> None:
+    """Porsche wants the app to be used first: say so."""
+    mock_connection_cls.instance.get_token = AsyncMock(
+        side_effect=PorscheAuthActionRequiredError("mfa")
+    )
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_USER},
+        data={"email": "a@b.c", "password": "p"},
+    )
+    assert result["errors"] == {"base": "app_action_required"}

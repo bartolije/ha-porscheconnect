@@ -564,6 +564,7 @@ def test_every_flow_step_and_outcome_is_translated() -> None:
         "invalid_auth",
         "cannot_connect",
         "login_throttled",
+        "app_action_required",
         "unknown",
     }
 

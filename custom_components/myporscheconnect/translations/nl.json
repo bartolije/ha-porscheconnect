@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Verbinding mislukt",
       "invalid_auth": "Ongeldige authenticatie",
+      "app_action_required": "Porsche vraagt eerst om een bevestiging (tweestapsverificatie, voorwaarden of e-mail). Log eenmaal in met de My Porsche-app en probeer het opnieuw.",
       "login_throttled": "Porsche beperkt het aantal inlogpogingen. Wacht een paar uur voordat u het opnieuw probeert.",
       "unknown": "Onverwachte fout"
     },

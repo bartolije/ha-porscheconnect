@@ -45,6 +45,7 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
 - [ ] Most installations on 1.3 (Home Assistant analytics; target 80 %), checked
   on 4 January 2027.
 - [x] 2.0.0rc1 and rc2 pre-releases for testers, December.
+- [x] Library 2.1.1 and 2.0.0rc3: reliability and security audit fixes, 25 December.
 - [x] Tested on a real installation, updated from 1.3.0 and followed by the
   Marketplace.
 - [ ] 2.0.0 released, by 25 January 2027.
