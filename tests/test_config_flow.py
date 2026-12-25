@@ -365,6 +365,23 @@ async def test_the_http_client_of_the_flow_is_closed_with_it(
     close.assert_called_once()
 
 
+async def test_a_failed_login_does_not_leave_its_session_to_the_next(
+    hass: HomeAssistant,
+) -> None:
+    result = await _start_user_flow(hass)
+    with patch(
+        CONNECTION, return_value=_login(PorscheExceptionError("down"))
+    ) as connection:
+        for _ in range(2):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], user_input=dict(CREDENTIALS)
+            )
+
+    first, second = connection.call_args_list
+    assert first.kwargs["async_client"] is not second.kwargs["async_client"]
+    hass.config_entries.flow.async_abort(result["flow_id"])
+
+
 # -- reauthentication and reconfiguration ----------------------------------------
 
 

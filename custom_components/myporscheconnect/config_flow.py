@@ -144,8 +144,14 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_remove(self) -> None:
         """Close the HTTP client when the flow ends."""
+        self._async_close_client()
+
+    @callback
+    def _async_close_client(self) -> None:
+        """Close the flow's HTTP client; the next login gets a fresh one."""
         if self._client is not None:
             self.hass.async_create_task(async_close_porsche_client(self._client))
+            self._client = None
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -244,6 +250,9 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
             errors["base"] = "unknown"
         else:
             return self._async_finish(token)
+        # The client keeps the Auth0 session of this attempt: the next one,
+        # maybe for another account, must not reuse it.
+        self._async_close_client()
         # A refused captcha and its login are spent: the next try starts a new
         # login from the credentials, which asks for a fresh captcha (#23).
         return self._async_show_credentials_form(errors)

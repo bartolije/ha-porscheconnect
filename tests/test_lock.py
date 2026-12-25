@@ -94,8 +94,8 @@ async def test_lock_maps_api_error_to_home_assistant_error():
     # The error path clears the optimistic state before writing it.
     assert lock.is_locked is None
     lock.async_write_ha_state.assert_called_once()
-    # The finally block still refreshes listeners.
-    coord.async_update_listeners.assert_called_once()
+    # No refresh: it would put the old lock state back over "unknown".
+    coord.async_update_listeners.assert_not_called()
 
 
 @pytest.mark.asyncio
