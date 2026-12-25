@@ -11,6 +11,7 @@ import contextlib
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 
@@ -114,9 +115,7 @@ async def async_get_config_entry_diagnostics(
     entry: PorscheConnectConfigEntry,
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    coordinator = entry.runtime_data
-
-    return {
+    report: dict[str, Any] = {
         "entry": {
             "entry_id": entry.entry_id,
             "version": entry.version,
@@ -126,6 +125,13 @@ async def async_get_config_entry_diagnostics(
             "data": async_redact_data(dict(entry.data), TO_REDACT_ENTRY),
             "options": dict(entry.options),
         },
+    }
+    # Downloaded mostly when it fails to start: the entry is all there is then.
+    if entry.state is not ConfigEntryState.LOADED:
+        return report
+    coordinator = entry.runtime_data
+
+    return report | {
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
             "update_interval_seconds": (

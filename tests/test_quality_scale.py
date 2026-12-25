@@ -4,6 +4,7 @@ errors, stale devices go away, repair issues, and the last uncovered paths.
 
 from __future__ import annotations
 
+import hashlib
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -83,7 +84,12 @@ async def test_car_gone_for_two_refreshes_is_removed_then_set_up_again(
         identifier, mock_config_entry.entry_id
     )
 
-    mock_account.get_vehicles.return_value = []
+    other = _make_vehicle()
+    other.vin = "WP0ZZZY1ZLSA00002"
+    other.data = other.data | {"vin": other.vin}
+    mock_account.get_vehicles.return_value = [other]
+    coordinator._list_read_at = None
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     # One odd answer from Porsche does not delete anything.
@@ -91,6 +97,7 @@ async def test_car_gone_for_two_refreshes_is_removed_then_set_up_again(
         identifier, mock_config_entry.entry_id
     )
 
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert devices.async_get_device_by_identifier(
@@ -100,6 +107,7 @@ async def test_car_gone_for_two_refreshes_is_removed_then_set_up_again(
 
     # Back on the account: the library lists it as a new vehicle object.
     mock_account.get_vehicles.return_value = [_make_vehicle()]
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert devices.async_get_device_by_identifier(
@@ -120,7 +128,8 @@ async def test_inactive_connect_contract_raises_a_repair_issue(
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
     issues = ir.async_get(hass)
-    issue_id = f"connect_inactive_{mock_config_entry.entry_id}_{mock_vehicle.vin}"
+    car = hashlib.sha256(mock_vehicle.vin.encode()).hexdigest()[:12]
+    issue_id = f"connect_inactive_{mock_config_entry.entry_id}_{car}"
 
     issue = issues.async_get_issue(DOMAIN, issue_id)
     assert issue.translation_key == "connect_inactive"
@@ -317,7 +326,12 @@ async def test_car_back_after_its_device_was_removed_by_hand_is_set_up_again(
     devices = dr.async_get(hass)
     identifier = (DOMAIN, mock_vehicle.vin)
 
-    mock_account.get_vehicles.return_value = []
+    other = _make_vehicle()
+    other.vin = "WP0ZZZY1ZLSA00002"
+    other.data = other.data | {"vin": other.vin}
+    mock_account.get_vehicles.return_value = [other]
+    coordinator._list_read_at = None
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     device = devices.async_get_device_by_identifier(
@@ -327,6 +341,7 @@ async def test_car_back_after_its_device_was_removed_by_hand_is_set_up_again(
     devices.async_remove_device(device.id)
 
     mock_account.get_vehicles.return_value = [_make_vehicle()]
+    coordinator._list_read_at = None
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 

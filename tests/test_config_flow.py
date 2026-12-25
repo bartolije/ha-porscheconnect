@@ -543,7 +543,12 @@ def test_every_flow_step_and_outcome_is_translated() -> None:
     }
     assert steps == {"user", "captcha", "reauth_confirm", "reconfigure"}
     errors = set(re.findall(r'errors\["base"\] = "(\w+)"', source))
-    assert errors == {"invalid_auth", "cannot_connect", "unknown"}
+    assert errors == {
+        "invalid_auth",
+        "cannot_connect",
+        "login_throttled",
+        "unknown",
+    }
 
     for strings in (component / "strings.json", *component.glob("translations/*.json")):
         config = json.loads(strings.read_text())["config"]

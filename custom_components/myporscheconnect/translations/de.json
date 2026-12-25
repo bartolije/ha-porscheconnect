@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_auth": "Ungültige Authentifizierung",
+      "login_throttled": "Porsche begrenzt die Anmeldeversuche. Warten Sie einige Stunden, bevor Sie es erneut versuchen.",
       "unknown": "Unerwarteter Fehler"
     },
     "step": {
@@ -408,7 +409,7 @@
       "message": "Porsche hat die Anfrage nicht beantwortet: {error}"
     },
     "login_throttled": {
-      "message": "Porsche begrenzt die Anmeldeversuche; neuer Versuch bei der nächsten Aktualisierung."
+      "message": "Porsche begrenzt die Anmeldeversuche; neuer Versuch in 6 Stunden. Laden Sie die Integration neu, um es früher zu versuchen."
     },
     "update_timeout": {
       "message": "Porsche hat zu lange für die Antwort gebraucht."

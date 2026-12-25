@@ -150,15 +150,16 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
     async def _async_apply(self, *, turn_on: bool) -> None:
         """Send the climatise start/stop command and refresh listeners."""
         try:
-            if turn_on:
-                target = self._attr_native_target_temperature or _DEFAULT_TEMP_C
-                target_kelvin = target + _KELVIN_OFFSET
-                await self.vehicle.remote_services.climatise_on(
-                    target_temperature=target_kelvin,
-                    **resolve_climate_zone_kwargs(self.vehicle, {}),
-                )
-            else:
-                await self.vehicle.remote_services.climatise_off()
+            async with self.coordinator.async_command():
+                if turn_on:
+                    target = self._attr_native_target_temperature or _DEFAULT_TEMP_C
+                    target_kelvin = target + _KELVIN_OFFSET
+                    await self.vehicle.remote_services.climatise_on(
+                        target_temperature=target_kelvin,
+                        **resolve_climate_zone_kwargs(self.vehicle, {}),
+                    )
+                else:
+                    await self.vehicle.remote_services.climatise_off()
         except PorscheExceptionError as ex:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

@@ -122,7 +122,8 @@ Everything is set up in the Home Assistant UI.
 
 **Unlocking** needs the 4-digit security PIN you chose in the Porsche app. Enter
 it once as the *default code* in the options of the lock entity. Locking does
-not need it.
+not need it. With a default code, every user and automation of your Home
+Assistant can unlock the car without typing it.
 
 **Changed your password?** Open **Settings → Devices & services → My Porsche
 Connect → ⋮ → Reconfigure** and enter the new one. If Porsche ends your session,

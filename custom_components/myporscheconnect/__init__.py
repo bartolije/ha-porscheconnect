@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import json
 import logging
 import shutil
@@ -40,7 +39,6 @@ from .const import (
 from .coordinator import (
     PorscheConnectConfigEntry,
     PorscheConnectDataUpdateCoordinator,
-    async_save_token,
 )
 from .services import async_setup_legacy_services, async_setup_services
 
@@ -195,8 +193,9 @@ async def _async_adopt_legacy_entry(
     try:
         legacy = await async_get_integration(hass, LEGACY_DOMAIN)
     except IntegrationNotFound:
-        return
-    if legacy.is_built_in or legacy.documentation != DOCUMENTATION_URL:
+        # The old folder was replaced by hand: its entries belong to no code.
+        legacy = None
+    if legacy and (legacy.is_built_in or legacy.documentation != DOCUMENTATION_URL):
         return
     for old in hass.config_entries.async_entries(LEGACY_DOMAIN):
         if old.data[CONF_EMAIL].strip().lower() != entry.unique_id:
@@ -216,7 +215,7 @@ async def _async_adopt_legacy_entry(
         )
         await hass.config_entries.async_remove(old.entry_id)
         _LOGGER.info("Took over %s from the porscheconnect domain", old.title)
-    if not hass.config_entries.async_entries(LEGACY_DOMAIN):
+    if legacy and not hass.config_entries.async_entries(LEGACY_DOMAIN):
         # Our own pre-2.0 folder, left behind by HACS when it installs 2.0.
         await hass.async_add_executor_job(_remove_legacy_folder, legacy.file_path)
 
@@ -303,12 +302,6 @@ async def async_setup_entry(
     await _async_migrate_entity_unique_ids(hass, entry, coordinator.vehicles)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
-    # Deep-copy so the persisted snapshot is decoupled from the live token the
-    # coordinator keeps mutating in place — otherwise the change-detection in
-    # _async_update_data can never see a difference and would stop persisting
-    # rotated tokens.
-    async_save_token(hass, entry, copy.deepcopy(controller.token))
 
 
 async def async_unload_entry(

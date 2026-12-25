@@ -9,6 +9,7 @@
     "error": {
       "cannot_connect": "Verbinding mislukt",
       "invalid_auth": "Ongeldige authenticatie",
+      "login_throttled": "Porsche beperkt het aantal inlogpogingen. Wacht een paar uur voordat u het opnieuw probeert.",
       "unknown": "Onverwachte fout"
     },
     "step": {
@@ -408,7 +409,7 @@
       "message": "Porsche heeft het verzoek niet beantwoord: {error}"
     },
     "login_throttled": {
-      "message": "Porsche beperkt het aantal aanmeldpogingen; nieuwe poging bij de volgende verversing."
+      "message": "Porsche beperkt het aantal inlogpogingen; over 6 uur wordt het opnieuw geprobeerd. Herlaad de integratie om het eerder te proberen."
     },
     "update_timeout": {
       "message": "Porsche deed er te lang over om te antwoorden."

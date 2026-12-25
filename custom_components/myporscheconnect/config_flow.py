@@ -31,6 +31,7 @@ from pymyporscheconnect.connection import Connection
 from pymyporscheconnect.exceptions import (
     PorscheCaptchaRequiredError,
     PorscheExceptionError,
+    PorscheLoginThrottledError,
     PorscheWrongCredentialsError,
 )
 
@@ -87,8 +88,8 @@ async def async_login(
     """Log in to Porsche and return the token.
 
     With a captcha and the code the user read, resume the login it interrupted.
-    Raises CaptchaRequired, InvalidAuth or CannotConnect; anything else is a
-    bug and is left to the caller.
+    Raises CaptchaRequired, LoginThrottled, InvalidAuth or CannotConnect;
+    anything else is a bug and is left to the caller.
     """
     resumed = captcha if captcha_code else None
     try:
@@ -106,6 +107,9 @@ async def async_login(
         token: dict[str, Any] = await connection.get_token()
     except PorscheCaptchaRequiredError as err:
         raise CaptchaRequired(err) from err
+    except PorscheLoginThrottledError as err:
+        # Before wrong credentials, its parent: the password may well be right.
+        raise LoginThrottled from err
     except PorscheWrongCredentialsError as err:
         raise InvalidAuth from err
     except PorscheExceptionError as err:
@@ -229,6 +233,8 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         except CaptchaRequired as err:
             self._captcha = err
             return self._async_show_captcha_form()
+        except LoginThrottled:
+            errors["base"] = "login_throttled"
         except InvalidAuth:
             errors["base"] = "invalid_auth"
         except CannotConnect:
@@ -311,6 +317,10 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class CannotConnect(exceptions.HomeAssistantError):
     """Error to indicate we cannot connect."""
+
+
+class LoginThrottled(exceptions.HomeAssistantError):
+    """Porsche is limiting the login attempts."""
 
 
 class InvalidAuth(exceptions.HomeAssistantError):
