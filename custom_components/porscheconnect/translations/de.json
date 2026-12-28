@@ -454,6 +454,10 @@
     "connect_inactive": {
       "title": "Kein aktiver Porsche-Connect-Vertrag für {vehicle}",
       "description": "Porsche meldet keinen aktiven Porsche-Connect-Vertrag für {vehicle}, daher können einige Daten fehlen oder veraltet sein. Verlängern Sie den Vertrag in der My-Porsche-App oder im Porsche Connect Store; die Entitäten kehren von selbst zurück, sobald er wieder aktiv ist."
+    },
+    "restart_for_2_0": {
+      "title": "Restart Home Assistant to finish the update to 2.0",
+      "description": "My Porsche Connect 2.0 is now installed. Restart Home Assistant: your car, entities and history move to it, without signing in again.\n\nTo keep receiving updates, restart once more afterwards, then open the Marketplace and download **My Porsche Connect**. Do not delete the entry in Devices & services."
     }
   }
 }

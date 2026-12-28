@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import copy
+import logging
+import shutil
+import tempfile
+import zipfile
 from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntryState
@@ -17,6 +22,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.httpx_client import create_async_httpx_client
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
@@ -52,6 +58,10 @@ _MINOR_VERSION = 2
 # automations without logging in again.
 NEW_DOMAIN = "myporscheconnect"
 _handed_over: set[str] = set()
+# The Marketplace refuses an update that changes the domain, so this release
+# carries 2.0 and puts it in its own folder itself.
+_NEXT_ZIP = Path(__file__).parent / "next.zip"
+_LOGGER = logging.getLogger(__name__)
 
 
 async def _new_domain_installed(hass: HomeAssistant) -> bool:
@@ -98,7 +108,43 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Porsche Connect integration: its actions."""
     if not await _new_domain_installed(hass):  # the new domain keeps these names
         async_setup_services(hass)
+        await _async_offer_new_domain(hass)
     return True
+
+
+def _install_new_domain(custom_components: Path) -> None:
+    """Unpack 2.0 next to this folder, whole or not at all."""
+    target = custom_components / NEW_DOMAIN
+    if target.exists():
+        return
+    staging = Path(tempfile.mkdtemp(prefix=".", dir=custom_components))
+    try:
+        with zipfile.ZipFile(_NEXT_ZIP) as archive:
+            archive.extractall(staging)
+        staging.chmod(0o755)
+        staging.rename(target)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+async def _async_offer_new_domain(hass: HomeAssistant) -> None:
+    """Install 2.0 and ask for the restart that hands the entries over."""
+    try:
+        await hass.async_add_executor_job(
+            _install_new_domain, Path(__file__).parent.parent
+        )
+    except OSError, zipfile.BadZipFile:
+        # 1.x keeps working as it is, and tries again at the next start.
+        _LOGGER.exception("Could not install %s", NEW_DOMAIN)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        "restart_for_2_0",
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="restart_for_2_0",
+    )
 
 
 async def async_migrate_entry(

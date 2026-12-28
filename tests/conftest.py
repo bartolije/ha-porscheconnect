@@ -120,3 +120,10 @@ def mock_account_cls(mock_account) -> Generator[MagicMock, None, None]:
         return_value=mock_account,
     ) as cls:
         yield cls
+
+
+@pytest.fixture(autouse=True)
+def mock_install_new_domain() -> Generator[MagicMock]:
+    """Setting up must not unpack 2.0 into the repository under test."""
+    with patch("custom_components.porscheconnect._install_new_domain") as install:
+        yield install
