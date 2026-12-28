@@ -456,8 +456,8 @@
       "description": "Porsche meldt geen actief Porsche Connect-contract voor {vehicle}, waardoor sommige gegevens kunnen ontbreken of verouderd zijn. Verleng het contract in de My Porsche-app of in de Porsche Connect Store; de entiteiten komen vanzelf terug zodra het weer actief is."
     },
     "restart_for_2_0": {
-      "title": "Restart Home Assistant to finish the update to 2.0",
-      "description": "My Porsche Connect 2.0 is now installed. Restart Home Assistant: your car, entities and history move to it, without signing in again.\n\nTo keep receiving updates, restart once more afterwards, then open the Marketplace and download **My Porsche Connect**. Do not delete the entry in Devices & services."
+      "title": "Herstart Home Assistant om de update naar 2.0 af te ronden",
+      "description": "My Porsche Connect 2.0 is nu geïnstalleerd. Herstart Home Assistant: je auto, entiteiten en geschiedenis gaan mee, zonder opnieuw in te loggen.\n\nOm updates te blijven ontvangen, herstart je daarna nog een keer, open je de Marketplace en download je **My Porsche Connect**. Verwijder het item in Apparaten en diensten niet."
     }
   }
 }
