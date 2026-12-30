@@ -457,7 +457,7 @@
     },
     "restart_for_2_0": {
       "title": "Redémarrez Home Assistant pour terminer la mise à jour 2.0",
-      "description": "My Porsche Connect 2.0 est installée. Redémarrez Home Assistant : votre voiture, vos entités et votre historique y sont transférés, sans reconnexion.\n\nPour continuer à recevoir les mises à jour, redémarrez ensuite une seconde fois, puis ouvrez la Marketplace et téléchargez **My Porsche Connect**. Ne supprimez pas l'entrée dans Appareils et services."
+      "description": "My Porsche Connect 2.0 est installée. Redémarrez Home Assistant : votre voiture, vos entités et votre historique y sont transférés, sans reconnexion.\n\nPour recevoir les mises à jour suivantes, redémarrez ensuite une seconde fois. Puis, quand la version 2.0.0 sera disponible dans la Marketplace, téléchargez-y **My Porsche Connect**. Si elle propose encore la 1.4.0, ne la téléchargez pas : attendez la 2.0.0. Ne supprimez pas l'entrée dans Appareils et services."
     }
   }
 }

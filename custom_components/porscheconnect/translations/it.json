@@ -457,7 +457,7 @@
     },
     "restart_for_2_0": {
       "title": "Riavvia Home Assistant per completare l'aggiornamento a 2.0",
-      "description": "My Porsche Connect 2.0 è ora installata. Riavvia Home Assistant: l'auto, le entità e la cronologia passano alla nuova versione, senza accedere di nuovo.\n\nPer continuare a ricevere aggiornamenti, riavvia ancora una volta, poi apri il Marketplace e scarica **My Porsche Connect**. Non eliminare la voce in Dispositivi e servizi."
+      "description": "My Porsche Connect 2.0 è ora installata. Riavvia Home Assistant: l'auto, le entità e la cronologia passano alla nuova versione, senza accedere di nuovo.\n\nPer ricevere gli aggiornamenti successivi, riavvia ancora una volta. Quando la versione 2.0.0 sarà disponibile nel Marketplace, scarica da lì **My Porsche Connect**. Se propone ancora la 1.4.0, non scaricarla: attendi la 2.0.0. Non eliminare la voce in Dispositivi e servizi."
     }
   }
 }

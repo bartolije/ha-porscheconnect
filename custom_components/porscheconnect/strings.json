@@ -457,7 +457,7 @@
     },
     "restart_for_2_0": {
       "title": "Restart Home Assistant to finish the update to 2.0",
-      "description": "My Porsche Connect 2.0 is now installed. Restart Home Assistant: your car, entities and history move to it, without signing in again.\n\nTo keep receiving updates, restart once more afterwards, then open the Marketplace and download **My Porsche Connect**. Do not delete the entry in Devices & services."
+      "description": "My Porsche Connect 2.0 is now installed. Restart Home Assistant: your car, entities and history move to it, without signing in again.\n\nTo receive later updates, restart once more afterwards. Then, once version 2.0.0 is available in the Marketplace, download **My Porsche Connect** there. If it still offers 1.4.0, don't download it: wait for 2.0.0. Do not delete the entry in Devices & services."
     }
   }
 }

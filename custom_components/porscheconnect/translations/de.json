@@ -457,7 +457,7 @@
     },
     "restart_for_2_0": {
       "title": "Starte Home Assistant neu, um das Update auf 2.0 abzuschließen",
-      "description": "My Porsche Connect 2.0 ist jetzt installiert. Starte Home Assistant neu: Dein Fahrzeug, deine Entitäten und der Verlauf werden übernommen, ohne erneute Anmeldung.\n\nUm weiterhin Updates zu erhalten, starte danach noch einmal neu, öffne dann den Marketplace und lade **My Porsche Connect** herunter. Lösche den Eintrag unter Geräte & Dienste nicht."
+      "description": "My Porsche Connect 2.0 ist jetzt installiert. Starte Home Assistant neu: Dein Fahrzeug, deine Entitäten und der Verlauf werden übernommen, ohne erneute Anmeldung.\n\nUm spätere Updates zu erhalten, starte danach noch einmal neu. Sobald Version 2.0.0 im Marketplace verfügbar ist, lade dort **My Porsche Connect** herunter. Wird noch 1.4.0 angeboten, lade sie nicht herunter, sondern warte auf 2.0.0. Lösche den Eintrag unter Geräte & Dienste nicht."
     }
   }
 }
