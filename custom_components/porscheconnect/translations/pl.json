@@ -454,6 +454,10 @@
     "connect_inactive": {
       "title": "Brak aktywnej umowy Porsche Connect dla pojazdu {vehicle}",
       "description": "Porsche zgłasza brak aktywnej umowy Porsche Connect dla pojazdu {vehicle}, dlatego niektóre dane mogą być niedostępne lub nieaktualne. Odnów umowę w aplikacji My Porsche lub w Porsche Connect Store. Encje pojawią się automatycznie po ponownej aktywacji umowy."
+    },
+    "restart_for_2_0": {
+      "title": "Uruchom ponownie Home Assistant, aby dokończyć aktualizację do 2.0",
+      "description": "Zainstalowano My Porsche Connect 2.0. Uruchom ponownie Home Assistant: samochód, encje i historia zostaną przeniesione bez ponownego logowania.\n\nAby otrzymywać kolejne aktualizacje, uruchom potem Home Assistant jeszcze raz. Gdy wersja 2.0.0 będzie dostępna w Marketplace, pobierz tam **My Porsche Connect**. Jeśli nadal oferowana jest wersja 1.4.0, nie pobieraj jej: poczekaj na 2.0.0. Nie usuwaj wpisu w sekcji Urządzenia i usługi."
     }
   }
 }

@@ -1,39 +1,41 @@
 # Upgrading to 2.0
 
-Version 2.0 (planned late January 2027) moves My Porsche Connect from the
+Version 2.0 moves My Porsche Connect from the
 `porscheconnect` domain and folder, shared with the
 [original integration](https://github.com/CJNE/ha-porscheconnect), to its own:
 `myporscheconnect`. The two can then be installed side by side.
 
-2.0 brings no new feature: only this move. Your car, entities and history stay.
+Your car, entities and history stay. Depending on your car, 2.0 also adds
+interrupt communication, the AC charging current limit, recall campaigns and the
+next service appointment.
 
-## Before 2.0: update to 1.3
-
-1.3 is the version that hands your setup over to 2.0. Update to it now, the
-usual way, and restart Home Assistant. Nothing visible changes.
-
-## How the update goes
-
-| You installed with | What to do | What you keep |
-| --- | --- | --- |
-| HACS, on 1.3 | Download 2.0, restart. Done. | Everything |
-| HACS, on an older 1.x | Download 2.0, restart: the old version keeps running. Then add **My Porsche Connect** (*Settings → Devices & services → Add integration*) and sign in. | Everything |
-| A copy of the folder | Copy the new `custom_components/myporscheconnect` folder next to the old one, restart. | Everything |
-| Home Assistant Marketplace | It refuses an update that changes the domain. Delete the integration's entry, uninstall it, install it again, restart, then add **My Porsche Connect** and sign in. | Entity names and history. Automations that target the device must point at it again. |
-
-*Everything* means: the same entity IDs, their history and statistics, the same
-device (automations and dashboards keep working), the names you gave and the
-entities you disabled, without signing in again.
+## How to update
 
 **Make a backup first** (*Settings → System → Backups*). It is the only way
 back: once 2.0 has taken your entry over, installing 1.x again does not bring
 the old entry back.
 
-## What happens at the restart
+1. Update to 1.4.0 with HACS or the Home Assistant Marketplace, and restart Home
+   Assistant. 1.4.0 installs 2.0 next to itself.
+2. Restart again when *Settings → Repairs* asks for it. Your car moves to 2.0.
+3. Restart once more. When 2.0.0 is available, download **My Porsche Connect**
+   again to receive later updates. If 1.4.0 is still offered, don't download it.
 
-1. HACS installed 2.0 in a new folder, `custom_components/myporscheconnect`, and
-   left the old `custom_components/porscheconnect` folder in place.
-2. At start-up, 1.3 sees 2.0 and hands its entry over instead of signing in.
+Do not delete the entry in *Devices & services*.
+
+You keep the same entity IDs, their history and statistics, the same device
+(automations and dashboards keep working), the names you gave and the entities
+you disabled, without signing in again.
+
+If you copied the folder by hand, replace `custom_components/porscheconnect`
+with the one from 1.4.0, then follow the same steps.
+
+## What happens at the restarts
+
+1. 1.4.0 unpacks 2.0 into a new folder, `custom_components/myporscheconnect`.
+   Until the next restart, your current version keeps running.
+2. At the next start-up, 1.4.0 sees 2.0 and hands its entry over instead of
+   signing in.
 3. 2.0 creates its own entry with your stored sign-in, then moves every entity
    and the device to it.
 4. It removes the old entry, then the old folder. It only does so when that
@@ -73,5 +75,4 @@ itself from the original integration yet
 entry first, then add **My Porsche Connect**: the new entities take the names
 it freed, and their history with them.
 
-**I skipped 1.3.** See the table: after the update, add the integration and sign
-in; the old entry moves over the same way.
+**I skipped 1.3.** Update straight to 1.4.0: it does the same hand-over.
