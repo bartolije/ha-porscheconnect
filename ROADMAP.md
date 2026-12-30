@@ -6,22 +6,35 @@ lists its issues and pull requests.
 
 ## 1.3.0: released 12 December 2026
 
-The current version. **Update to it before 2.0**: it prepares the move.
-
 - [x] New sensors: charging power, type and mode, actual tire pressures, theft
   and anti-theft modes, outdoor temperature, oil level, software update status.
 - [x] Climatisation keeps the seats selected in the car.
 - [x] Hands the entry over to 2.0 once 2.0 is installed (#50).
 
-## 2.0.0: own domain, planned late January 2027
+## 1.4.0: released 30 December 2026
+
+The current version, and the way to 2.0. **Update to it now**: the Home
+Assistant Marketplace refuses an update that changes the domain, so 1.4.0
+installs 2.0 itself.
+
+- [x] Installs 2.0 next to itself, then hands the entry over at the next restart
+  (#80).
+- [x] Tested on a real installation: from 1.3.0 to 2.0, same entity IDs, no new
+  sign-in.
+
+## 2.0.0: own domain, planned January 2027
 
 2.0 moves from the `porscheconnect` domain, shared with the
 [original integration](https://github.com/CJNE/ha-porscheconnect), to its own:
 `myporscheconnect`. The two can then be installed side by side, and this one can
-be listed in the default HACS store. 2.0 only does this move, with no new
-feature, so that any problem after the update has an obvious cause.
+be listed in the default HACS store. 2.0 also brings interrupt communication
+(#68), the AC charging current limit (#69), recall campaigns and the next
+service appointment (#70).
 
-How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-2.0.md).
+1.4.0 already installs this version. Its own release brings the updates that
+follow.
+
+How to update: [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
 - [x] Integration moved to the new domain, with the take-over of the old entry
   (#51).
@@ -30,14 +43,15 @@ How to update, for each way of installing: [Upgrading to 2.0](docs/upgrading-to-
 - [x] End-to-end test: entity IDs, history, devices and names kept, from 1.3.0
   and from an older version.
 - [x] Repositories detached from the original project's fork network.
-- [ ] Most installations on 1.3 (Home Assistant analytics; target 80 %), checked
-  on 4 January 2027.
-- [ ] 2.0.0b1 pre-release for testers, mid-January.
-- [ ] Tested on a real installation.
+- [x] 2.0.0rc1, rc2 and rc3 pre-releases for testers, December.
+- [x] Tested on a real installation.
+- [ ] Most installations on 1.4.0 or 2.0 (Home Assistant analytics; target
+  80 %), checked on 11 January 2027.
 - [ ] 2.0.0 released, by 25 January 2027.
 - [ ] Documentation split into pages: entities, actions and examples,
   troubleshooting, how it works (released with 2.0).
-- [ ] Request to be listed in the default HACS store, February.
+- [ ] Request to be listed in the default HACS store, the day after the
+  release.
 
 ## 2.1.0: departures, direct charging and climate zones, target March 2027
 
