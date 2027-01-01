@@ -13,10 +13,10 @@ from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
-from pyporscheconnectapi.exceptions import PorscheExceptionError
+from pymyporscheconnect.exceptions import PorscheExceptionError
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.const import DOMAIN
 
 
 @pytest.fixture
@@ -215,7 +215,7 @@ async def test_outage_is_logged_once_and_recovery_once(
     coordinator = mock_config_entry.runtime_data
     mileage = _entity(hass, "sensor", f"{car.vin}-mileage")
     caplog.clear()
-    caplog.set_level(logging.INFO, logger="custom_components.porscheconnect")
+    caplog.set_level(logging.INFO, logger="custom_components.myporscheconnect")
 
     car.get_stored_overview.side_effect = PorscheExceptionError(503)
     for _ in range(3):

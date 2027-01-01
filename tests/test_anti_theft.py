@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import DOMAIN
+from custom_components.myporscheconnect.const import DOMAIN
 
 THEFT = {"lastModified": "2026-12-01T07:39:26Z", "isEnabled": False, "socPhoneNumber": "+33100000000"}
 

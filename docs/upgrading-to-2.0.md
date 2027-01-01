@@ -66,6 +66,9 @@ diagnostics (device page → ⋮ → *Download diagnostics*).
 
 ## Questions
 
+**HACS says "No manifest.json file found".** HACS still looks for the old folder.
+Restart Home Assistant, then update again.
+
 **Can I keep the original integration?** Yes. From 2.0 they have their own
 folders and domains, and their own libraries.
 

@@ -1,0 +1,153 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "parking_light": {
+        "default": "mdi:car-parking-lights"
+      },
+      "tire_pressure_status": {
+        "default": "mdi:car-tire-alert"
+      },
+      "theft_mode": {
+        "default": "mdi:shield-car",
+        "state": {
+          "on": "mdi:car-emergency"
+        }
+      }
+    },
+    "button": {
+      "flash_indicators": {
+        "default": "mdi:unfold-more-vertical"
+      },
+      "honk_and_flash_indicators": {
+        "default": "mdi:bugle"
+      },
+      "get_current_overview": {
+        "default": "mdi:reload"
+      }
+    },
+    "number": {
+      "target_soc": {
+        "default": "mdi:battery-charging-medium"
+      },
+      "ac_charging_current_limit": {
+        "default": "mdi:current-ac"
+      }
+    },
+    "switch": {
+      "climatise": {
+        "default": "mdi:fan"
+      },
+      "direct_charging": {
+        "default": "mdi:ev-station"
+      },
+      "hibernation": {
+        "default": "mdi:sleep"
+      }
+    },
+    "sensor": {
+      "charging_target": {
+        "default": "mdi:battery-high"
+      },
+      "charging_status": {
+        "default": "mdi:battery-charging"
+      },
+      "charging_rate": {
+        "default": "mdi:speedometer"
+      },
+      "charging_finished": {
+        "default": "mdi:clock-end"
+      },
+      "charging_power": {
+        "default": "mdi:lightning-bolt-circle"
+      },
+      "max_charging_power": {
+        "default": "mdi:ev-station"
+      },
+      "charging_type": {
+        "default": "mdi:ev-plug-type2"
+      },
+      "charging_mode": {
+        "default": "mdi:calendar-clock"
+      },
+      "remaining_range_electric": {
+        "default": "mdi:gauge"
+      },
+      "mileage": {
+        "default": "mdi:counter"
+      },
+      "remaining_range": {
+        "default": "mdi:gas-station"
+      },
+      "fuel_level": {
+        "default": "mdi:gas-station"
+      },
+      "fuel_reserve": {
+        "default": "mdi:gas-station-outline"
+      },
+      "connect_contract_end": {
+        "default": "mdi:file-certificate-outline"
+      },
+      "monthly_distance": {
+        "default": "mdi:map-marker-distance"
+      },
+      "monthly_driving_time": {
+        "default": "mdi:timer-outline"
+      },
+      "monthly_trips": {
+        "default": "mdi:road-variant"
+      },
+      "monthly_fuel_consumption": {
+        "default": "mdi:gas-station"
+      },
+      "monthly_electric_consumption": {
+        "default": "mdi:lightning-bolt"
+      },
+      "battery_energy_status": {
+        "default": "mdi:car-battery"
+      },
+      "main_service_distance": {
+        "default": "mdi:car-wrench"
+      },
+      "main_service_time": {
+        "default": "mdi:wrench-clock"
+      },
+      "oil_service_distance": {
+        "default": "mdi:car-wrench"
+      },
+      "oil_service_time": {
+        "default": "mdi:wrench-clock"
+      },
+      "intermediate_service_distance": {
+        "default": "mdi:car-wrench"
+      },
+      "intermediate_service_time": {
+        "default": "mdi:wrench-clock"
+      },
+      "vts_mode": {
+        "default": "mdi:shield-car",
+        "state": {
+          "garage": "mdi:garage",
+          "transport": "mdi:ferry",
+          "forced_disarm": "mdi:shield-off-outline"
+        }
+      },
+      "software_update_status": {
+        "default": "mdi:update"
+      },
+      "oil_level": {
+        "default": "mdi:oil-level"
+      },
+      "recall_campaigns": {
+        "default": "mdi:alert-decagram-outline"
+      },
+      "next_service_appointment": {
+        "default": "mdi:calendar-wrench"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "default": "mdi:crosshairs-gps"
+      }
+    }
+  }
+}

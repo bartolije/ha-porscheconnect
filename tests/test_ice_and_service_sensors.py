@@ -13,10 +13,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.porscheconnect.binary_sensor import (
+from custom_components.myporscheconnect.binary_sensor import (
     SENSOR_TYPES as BINARY_SENSOR_TYPES,
 )
-from custom_components.porscheconnect.sensor import SENSOR_TYPES
+from custom_components.myporscheconnect.sensor import SENSOR_TYPES
 
 
 def _vehicle_with(data: dict, **attrs) -> SimpleNamespace:

@@ -1,4 +1,4 @@
-"""Tests for `custom_components.porscheconnect.__init__`."""
+"""Tests for `custom_components.myporscheconnect.__init__`."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ from homeassistant.const import CONF_ACCESS_TOKEN, CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.httpx_client import get_async_client
-from pyporscheconnectapi.exceptions import (
+from pymyporscheconnect.exceptions import (
     PorscheExceptionError,
     PorscheWrongCredentialsError,
 )
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.porscheconnect.const import (
+from custom_components.myporscheconnect.const import (
     CONF_CAPTCHA_CODE,
     CONF_CODE_VERIFIER,
     CONF_OAUTH_STATE,
@@ -57,7 +57,7 @@ async def test_async_setup_entry_client_does_not_accept_zstd(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.porscheconnect.Connection",
+        "custom_components.myporscheconnect.Connection",
         return_value=mock_connection_cls.instance,
     ) as connection_cls:
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -71,7 +71,7 @@ async def test_async_setup_entry_client_does_not_accept_zstd(
     # The client belongs to the entry: unloading closes it, and the next setup
     # starts with a new one, without the previous Auth0 session.
     with patch(
-        "custom_components.porscheconnect.Connection",
+        "custom_components.myporscheconnect.Connection",
         return_value=mock_connection_cls.instance,
     ) as connection_cls:
         assert await hass.config_entries.async_reload(mock_config_entry.entry_id)
@@ -91,7 +91,7 @@ async def test_failed_setup_closes_its_http_client(
     mock_account.get_vehicles.side_effect = PorscheExceptionError("down")
     mock_config_entry.add_to_hass(hass)
     with patch(
-        "custom_components.porscheconnect.Connection", return_value=MagicMock()
+        "custom_components.myporscheconnect.Connection", return_value=MagicMock()
     ) as connection_cls:
         assert not await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -119,10 +119,10 @@ async def test_async_setup_entry_auth_failure(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -143,10 +143,10 @@ async def test_async_setup_entry_not_ready(
 
     with (
         patch(
-            "custom_components.porscheconnect.PorscheConnectAccount",
+            "custom_components.myporscheconnect.PorscheConnectAccount",
             return_value=account,
         ),
-        patch("custom_components.porscheconnect.Connection", return_value=MagicMock()),
+        patch("custom_components.myporscheconnect.Connection", return_value=MagicMock()),
     ):
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -326,12 +326,12 @@ def test_library_pin_is_the_same_everywhere() -> None:
 
     root = Path(__file__).parent.parent
     manifest = json.loads(
-        (root / "custom_components/porscheconnect/manifest.json").read_text()
+        (root / "custom_components/myporscheconnect/manifest.json").read_text()
     )
     (pinned,) = (
         line
         for line in (root / "requirements_test.txt").read_text().splitlines()
-        if line.startswith("pyporscheconnectapi")
+        if line.startswith("pymyporscheconnect")
     )
     assert manifest["requirements"] == [pinned]
 
