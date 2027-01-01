@@ -22,8 +22,9 @@ nothing to configure by hand. Available in eight languages.
 [![Open this repository in HACS][hacs-repo-badge]][hacs-repo]
 
 > **Coming from 1.x?** Since 2.0 the integration has its own domain,
-> `myporscheconnect`, and sits next to the original one. Your entities and
-> history move over: see [Upgrading to 2.0](docs/upgrading-to-2.0.md).
+> `myporscheconnect`, and sits next to the original one. Update to 1.4.0 first:
+> it moves your entities and history over. See
+> [Upgrading to 2.0](docs/upgrading-to-2.0.md).
 
 ## What you can do
 
